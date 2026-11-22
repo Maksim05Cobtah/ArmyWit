@@ -29,7 +29,7 @@ namespace ArmiVit.Controllers
             var uploadsFolder = Path.Combine(
                 Directory.GetCurrentDirectory(),
                 "wwwroot",
-                "ABTUS",
+                "uploads",
                 folder
             );
 
@@ -50,29 +50,46 @@ namespace ArmiVit.Controllers
 
         public async Task<IActionResult> Index()
         {
-            if (_context.AboutPages.Any())
+            if (await _context.AboutPages.AnyAsync())
             {
-                var aboutPage = await _context.AboutPages.Include(a => a.Images).Include(a => a.Services).ThenInclude(r=>r.Results).Include(a => a.Services).ThenInclude(r=>r.GetIns).OrderBy(x => x.Id).LastOrDefaultAsync();
-                //     var services = _context.Services.Where(x => x.IsDeleted != true).ToList();
-                await _context.SaveChangesAsync();
-                return View(new AboutMeViewModel
-                {
-                    AboutMe = aboutPage.AboutMeText1,
-                    Experience = aboutPage.ExperienceText1,
-                    ImagePath = aboutPage.Images.ImgPath,
-                    Services = aboutPage.Services
-            });
+                var aboutPage = await _context.AboutPages
+                    .Include(a => a.Images)
+                    .Include(a => a.Services)
+                        .ThenInclude(r => r.Results)
+                    .Include(a => a.Services)
+                        .ThenInclude(r => r.GetIns)
+                    .OrderByDescending(x => x.Id)
+                    .FirstOrDefaultAsync();
 
-        }
+                if (aboutPage != null)
+                {
+                    return View(new AboutMeViewModel
+                    {
+                        AboutMe = aboutPage.AboutMeText1,
+                        Experience = aboutPage.ExperienceText1,
+                        ImagePath = aboutPage.Images?.ImgPath,
+                        Services = aboutPage.Services?.ToList() ?? new List<Service>()
+                    });
+                }
+            }
+
             var conf = new AboutPage
             {
-                AboutMeText1 = String.Empty,
-                ExperienceText1 = String.Empty,
-                Services = new List<Service>(),
+                AboutMeText1 = string.Empty,
+                ExperienceText1 = string.Empty,
+                Services = new List<Service>()
             };
+
             _context.AboutPages.Add(conf);
             await _context.SaveChangesAsync();
-            return View();
+
+            return View(new AboutMeViewModel
+            {
+                AboutMe = conf.AboutMeText1,
+                Experience = conf.ExperienceText1,
+                ImagePath = null,
+                Services = new List<Service>()
+            });
         }
 
         [HttpPost]
@@ -85,10 +102,10 @@ namespace ArmiVit.Controllers
 
         [HttpPost]
         public async Task<IActionResult> SaveServices(List<Service> services)
-        {
+        { int AboutPageId = await GetLastSaveId();
             foreach (var service in services)
             {
-                service.AboutPageId = await GetLastSaveId();
+                service.AboutPageId = AboutPageId;  
                 if (service.Id == 0)
                 {
                     _context.Services.Add(service);
@@ -98,36 +115,76 @@ namespace ArmiVit.Controllers
                     _context.Services.Update(service);
                 }
             }
+           
 
-            
 
             return Ok();
         }
 
+
         [HttpPost]
         public async Task<IActionResult> SaveInfo(AboutMeViewModel model)
         {
+            var conf = await _context.AboutPages
+                .Include(a => a.Images)
+                .Include(a => a.Services)
+                    .ThenInclude(s => s.GetIns)
+                .Include(a => a.Services)
+                    .ThenInclude(s => s.Results)
+                .OrderByDescending(a => a.Id)
+                .FirstOrDefaultAsync();
 
-            var img = await SaveImageAsync(model.MainImage, null, "ABTUS");
-
-            await SaveServices(model.Services);
-            
-            var conf = new AboutPage
+            if (conf == null)
             {
-                AboutMeText1 = model.AboutMe,
-                ExperienceText1 = model.Experience,
-                Services = model.Services,
-            };
-            _context.AboutPages.Add(conf);
-       
+                conf = new AboutPage();
+                _context.AboutPages.Add(conf);
+                await _context.SaveChangesAsync();
+            }
 
-            var aboutPage = _context.AboutPages.OrderBy(x=>x.Id).LastOrDefaultAsync();
+            conf.AboutMeText1 = model.AboutMe;
+            conf.ExperienceText1 = model.Experience;
 
-            conf.Images = new Images { ImgPath = img, AboutPageId = aboutPage.Id };
+            if (model.MainImage != null && model.MainImage.Length > 0)
+            {
+                var img = await SaveImageAsync(
+                    model.MainImage,
+                    conf.Images?.ImgPath,
+                    "ABTUS"
+                );
 
- 
+                if (conf.Images == null)
+                    conf.Images = new Images();
+
+                conf.Images.ImgPath = img;
+                conf.Images.AboutPageId = conf.Id;
+            }
+
+            // Видаляємо старі послуги
+            _context.Services.RemoveRange(conf.Services);
+
+            await _context.SaveChangesAsync();
+
+            // Додаємо нові послуги
+            var services = model.Services ?? new List<Service>();
+
+            foreach (var service in services)
+            {
+                service.Id = 0;
+                service.AboutPageId = conf.Id;
+
+                foreach (var getIn in service.GetIns ?? new List<GetIn>())
+                    getIn.Id = 0;
+
+                foreach (var result in service.Results ?? new List<Result>())
+                    result.Id = 0;
+            }
+
+            _context.Services.AddRange(services);
+
+            await _context.SaveChangesAsync();
 
             return RedirectToAction("Index");
         }
+
     }
 }

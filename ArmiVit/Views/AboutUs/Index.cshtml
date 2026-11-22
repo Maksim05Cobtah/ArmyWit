@@ -13,8 +13,16 @@
     </div>
 
     <div class="form-group">
-        <label>Зображення</label>
-        <input type="file" accept="image/*" asp-for="MainImage" required />
+        @if (!string.IsNullOrEmpty(Model?.ImagePath))
+        {
+            <img src="@Model.ImagePath"
+                 alt="Логотип"
+                 style="max-width: 200px;" />
+        }
+
+        <input type="file"
+               asp-for="MainImage"
+               accept="image/*" />
     </div>
 
     <h2>Послуги</h2>
@@ -23,7 +31,12 @@
         <input type="button" id="addSpecification"> Додати послугу </input>
         <div id="specificationsContainer"></div>
     </div>
+    @for (int i = 0; i < Model.Services.Count; i++)
+    {
+        <input type="hidden" asp-for="Services[i].Id" />
 
+        
+    }
 
     <button type="submit">Зберегти</button>
 
@@ -38,8 +51,8 @@
 
     let serviceslen = services.length;
 
-    for (let i = 0; i < services.length; i++) {
-        const service = services[i];
+    for (let uit = 0; uit < services.length; uit++) {
+        const service = services[uit];
 
         if (service.isDeleted) {
             continue;
@@ -47,26 +60,59 @@
 
         const specification = document.createElement("div");
         specification.className = "specification-row";
-
-        specification.innerHTML += `
+        let htmlX=""
+        htmlX += `
             <section class="product-section">
-                <h3>Послуга #${i + 1}</h3>
-                <div class="product-field getins-container">`
+                <h3>Послуга #${uit + 1}</h3>
+                <p>Ім'я</p> 
+                <input name="Services[${uit}].Name" required placeholder="Ціна" value = ${service.name}>
+                <p>Ціна</p>
+                <input name="Services[${uit}].Price" required placeholder="Ціна" value = ${service.price}>
+                <p>Час роботи</p>
+                <input name="Services[${uit}].Time" required placeholder="Ціна" value = ${service.Time}>
+                <div class="product-field getins-container">`;
                  for (let i = 0; i < service.getIns.length; i++) {
-       specification.innerHTML += `
-           <p>${service.getIns[i].texts}</p>`
-        }
-    specification.innerHTML +=
+       htmlX += `
+           <input value = "${service.getIns[i].texts}" name="Services[${uit}].GetIns[${i}].Texts">
+           `
+        };
+    htmlX +=
                     `<label>Включає</label>
-                    <button type="button" class="add-propiries-GetIns" data-service-index="${i}">+</button>
+                    <button type="button" class="add-propiries-GetIns" data-service-index="${uit}">+</button>
                 </div>
-                <div class="product-field results-container">
+                <div class="product-field results-container">`
+                
+                for (let i = 0; i < service.results.length; i++) {
+       htmlX += `
+           <input value = "${service.results[i].texts}" name="Services[${uit}].Results[${i}].Texts">`
+        };
+    htmlX +=
+                
+                `
                     <label>Результат</label>
-                    <button type="button" class="add-propiries-Results" data-service-index="${i}">+</button>
-                </div>
+                    <button type="button" class="add-propiries-Results" data-service-index="${uit}">+</button>
+                    
+                </div> 
+                <label>
+      <input type="radio" class="service-type-radio" name="Services[${uit}].IsPgkOffers" value="Services[${uit}].IsPgkOffers" />
+      PGK Offers
+    </label>
+
+    <label>
+      <input type="radio" class="service-type-radio" name="Services[${uit}].IsService" value="Services[${uit}].IsService" />
+      Service
+    </label>
+
+    <label>
+      <input type="radio" class="service-type-radio" name="Services[${uit}].IsAccompaniment" value="Services[${uit}].IsAccompaniment" />
+      Accompaniment
+    </label>
+
                 <button type="button" class="delete-specification delete-dynamic-row">×</button>
+
             </section>
         `; 
+        specification.innerHTML = htmlX;
 
         specificationsContainer.appendChild(specification);
     }
@@ -85,7 +131,9 @@
         specification.innerHTML = `
             <section class="product-section">
                 <h3>Нова послуга</h3>
-                <input name="Services[${currentIndex}].Price" required placeholder="Ціна" />
+                <input name="Services[${currentIndex}].Price" required placeholder="Ціна" >
+                <input name="Services[${currentIndex}].Name" required placeholder="Навзва" >
+                <input name="Services[${currentIndex}].Time" required placeholder="Час роботи" >
                 <div class="product-field getins-container">
                     <label>Включає</label>
                     <button type="button" class="add-propiries-GetIns" data-service-index="${currentIndex}">+</button>
@@ -94,7 +142,23 @@
                     <label>Результат</label>
                     <button type="button" class="add-propiries-Results" data-service-index="${currentIndex}">+</button>
                 </div>
+                            <label>
+      <input type="radio" class="service-type-radio" name="Services[${currentIndex}].IsPgkOffers" value="true" />
+      PGK Offers
+    </label>
+
+    <label>
+      <input type="radio" class="service-type-radio" name="Services[${currentIndex}].IsService" value="true" />
+      Service
+    </label>
+
+    <label>
+      <input type="radio" class="service-type-radio" name="Services[${currentIndex}].IsAccompaniment" value="true" />
+      Accompaniment
+    </label>
+
                 <button type="button" class="delete-specification delete-dynamic-row">×</button>
+     
             </section>
         `;
 
@@ -115,6 +179,7 @@
             e.preventDefault();
             const serviceIndex = e.target.getAttribute("data-service-index");
             const section = e.target.closest(".product-section");
+
             const container = section.querySelector(".getins-container");
 
             const currentCount = container.querySelectorAll("input").length;
@@ -147,6 +212,17 @@
             if (row) {
                 row.remove();
             }
+        }
+    });
+        document.addEventListener("change", function (e) {
+        if (e.target.classList.contains("service-type-radio") && e.target.checked) {
+            const currentSection = e.target.closest(".product-section");
+            currentSection.querySelectorAll(".service-type-radio").forEach(radio => {
+                if (radio !== e.target) {
+                    radio.checked = false;
+                    radio.value= false;
+                }
+            });
         }
     });
 </script>
