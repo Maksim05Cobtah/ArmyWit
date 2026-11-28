@@ -53,115 +53,376 @@
     </div>
 
     <h2 class="section-title">Популярні товари</h2>
-    <div class="products">
-        @foreach (var product in Model.Products)
-            {
-                @if (product.IsPopular == true)
-              {  <div class="product-card">
-                    @* Тег <a> тепер огортає весь вміст картки *@
-                    <a asp-controller="Home" asp-action="Pigeon" asp-route-id="@product.Id" class="product-item-link">
-                        <div class="img-placeholder">
-                            @if (!string.IsNullOrEmpty(product.ImagePath))
-                            {
-                                <img src="~/images/@product.ImagePath" alt="@product.Name" />
-                            }
-                        </div>
+<div class="#">
+   
+<section class="popular-section">
 
-                        <h3>@product.Name</h3>
-                        <p>@product.Description</p>
-
-                        <div class="price">
-                            @product.Price ₴
-                        </div>
-                    </a>
-                </div>}
-            }
-
-
-
-
-    </div>
-
-    <!-- ФІЛЬТР ПО ЦІНІ -->
-    <div class="price-filter">
-        <form asp-controller="Home" asp-action="Index" method="get" class="price-form">
-
-            <input type="text"
-                   name="searchTerm"
-                   value="@Model.SearchTerm"
-                   hidden />
-
-            <input type="number"
-                   name="minPrice"
-                   class="price-input"
-                   placeholder="Ціна від" />
-
-            <input type="number"
-                   name="maxPrice"
-                   class="price-input"
-                   placeholder="Ціна до" />
-
-            <button type="submit" class="search-btn">
-                Фільтр
-            </button>
-
-        </form>
-    </div>
-
-
-
-    @if (Model.Products != null && Model.Products.Any())
-    {
-        <div class="products">
-            @foreach (var product in Model.Products)
-            {
-                <div class="product-card">
-                    @* Тег <a> тепер огортає весь вміст картки *@
-                    <a asp-controller="Home" asp-action="Pigeon" asp-route-id="@product.Id" class="product-item-link">
-                        <div class="img-placeholder">
-                            @if (!string.IsNullOrEmpty(product.ImagePath))
-                            {
-                                <img src="~/images/@product.ImagePath" alt="@product.Name" />
-                            }
-                        </div>
-
-                        <h3>@product.Name</h3>
-                        <p>@product.Description</p>
-
-                        <div class="price">
-                            @product.Price ₴
-                        </div>
-                    </a>
-                </div>
-            }
+    <div class="popular-header">
+        <div>
+            <span class="popular-label">★ ВИБІР ПОКУПЦІВ</span>
+            <h2 class="section-title">Популярні товари</h2>
+            <p>Товари, які найчастіше обирають наші покупці</p>
         </div>
-    }
-    else
-    {
-        <p class="search-empty">Товар не знайдено</p>
-    }
+    </div>
 
-    <p class="disclaimer">
-        ⚠ Інформація на сайті не є медичною консультацією
-    </p>
+    <div class="products">
+        @foreach (var product in Model.Products.Where(p => p.IsPopular))
+        {
+            <div class="product-card">
+                <a asp-controller="Home"
+                   asp-action="Pigeon"
+                   asp-route-id="@product.Id"
+                   class="product-item-link">
+
+                    <div class="img-placeholder">
+                        @if (!string.IsNullOrEmpty(product.ImagePath))
+                        {
+                            <img src="~/images/@product.ImagePath"
+                                 alt="@product.Name" />
+                        }
+                    </div>
+
+                    <h3>@product.Name</h3>
+
+                    <p>@product.Description</p>
+
+                    <div class="price">
+                        @product.Price.ToString("N2") ₴
+                    </div>
+
+                </a>
+            </div>
+        }
+    </div>
+
+</section>
+
+</div>
+@* Views/Home/Index.cshtml — заміни старий блок <div class="price-filter"> цим кодом *@
+@using System.Globalization
+@{
+    // Шкала завжди від 0 до ціни найдорожчого товару.
+    // Ціну найдорожчого товару віддає контролер (PriceRangeMax). Якщо її немає,
+    // беремо максимум із товарів на сторінці.
+    var rangeMin = 0;
+    var topPrice = Model.PriceRangeMax > 0
+        ? Model.PriceRangeMax
+        : (Model.Products.Any() ? Model.Products.Max(p => p.Price) : 0m);
+    var rangeMax = (int)Math.Ceiling(topPrice);
+
+    // Вибрані значення беремо з адреси (?minPrice=..&maxPrice=..).
+    var qs = Context.Request.Query;
+    int? urlMin = decimal.TryParse(qs["minPrice"], NumberStyles.Any, CultureInfo.InvariantCulture, out var qMin) ? (int?)Math.Floor(qMin) : null;
+    int? urlMax = decimal.TryParse(qs["maxPrice"], NumberStyles.Any, CultureInfo.InvariantCulture, out var qMax) ? (int?)Math.Ceiling(qMax) : null;
+
+    if (urlMax.HasValue) rangeMax = Math.Max(rangeMax, urlMax.Value);
+    if (rangeMax <= rangeMin) { rangeMax = rangeMin + 1; }
+
+    var selMin = Math.Clamp(urlMin ?? rangeMin, rangeMin, rangeMax);
+    var selMax = Math.Clamp(urlMax ?? rangeMax, rangeMin, rangeMax);
+}
+
+<div class="price-filter" id="priceFilter" data-min="@rangeMin" data-max="@rangeMax">
+
+    <button type="button" class="pf-toggle" aria-expanded="true" aria-controls="pfBody">
+        <span class="pf-title">Ціна, грн</span>
+        <svg class="pf-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </button>
+
+    <div class="pf-body" id="pfBody">
+        <div class="pf-body-inner">
+            <form asp-controller="Home" asp-action="Index" method="get" class="pf-form" novalidate>
+
+                <input type="hidden" name="searchTerm" value="@Model.SearchTerm" />
+                @* Якщо в тебе на сторінці є інші параметри (категорія тощо) — додай їх сюди
+                   як hidden-поля, скрипт підхопить їх автоматично. *@
+
+                <div class="pf-fields">
+                    <label class="pf-field">
+                        <span class="pf-field-label">Від</span>
+                        <span class="pf-value">
+                            <input id="pfMin" class="pf-input" type="number" name="minPrice"
+                                   inputmode="numeric" step="1" min="@rangeMin" max="@rangeMax" value="@selMin" />
+                            <span class="pf-cur">₴</span>
+                        </span>
+                    </label>
+
+                    <span class="pf-sep" aria-hidden="true"></span>
+
+                    <label class="pf-field">
+                        <span class="pf-field-label">До</span>
+                        <span class="pf-value">
+                            <input id="pfMax" class="pf-input" type="number" name="maxPrice"
+                                   inputmode="numeric" step="1" min="@rangeMin" max="@rangeMax" value="@selMax" />
+                            <span class="pf-cur">₴</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="pf-slider">
+                    <div class="pf-rail"><div class="pf-fill"></div></div>
+                    <input id="pfMinRange" class="pf-range" type="range" step="1"
+                           min="@rangeMin" max="@rangeMax" value="@selMin" aria-label="Мінімальна ціна" />
+                    <input id="pfMaxRange" class="pf-range" type="range" step="1"
+                           min="@rangeMin" max="@rangeMax" value="@selMax" aria-label="Максимальна ціна" />
+                </div>
+
+                <div class="pf-scale">
+                    <span data-pf-lo>@rangeMin ₴</span>
+                    <span data-pf-hi>@rangeMax ₴</span>
+                </div>
+
+                <div class="pf-foot">
+                    <p class="pf-status" data-pf-status aria-live="polite"></p>
+                    <button type="button" class="pf-reset" data-pf-reset hidden>Скинути</button>
+                </div>
+
+                <noscript>
+                    <button type="submit" class="pf-reset">Показати товари</button>
+                </noscript>
+            </form>
+        </div>
+    </div>
 </div>
 
-<script>
-    const searchInput = document.getElementById('searchInput');
-    let searchTimeout;
+@* ФІЛЬТР ПО ЦІНІ: встав сюди весь вміст PriceFilter.cshtml *@
 
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            clearTimeout(searchTimeout);
+<!-- ЗВИЧАЙНІ ТОВАРИ: тільки цей блок оновлює фільтр ціни -->
+<div class="products" id="productsGrid" data-count="@Model.Products.Count">
+  @foreach (var product in Model.Products.Where(p => !p.IsPopular))
+    {
+        <div class="product-card">
+            <a asp-controller="Home" asp-action="Pigeon" asp-route-id="@product.Id" class="product-item-link">
+                <div class="img-placeholder">
+                    @if (!string.IsNullOrEmpty(product.ImagePath))
+                    {
+                        <img src="~/images/@product.ImagePath" alt="@product.Name" />
+                    }
+                </div>
 
-            if (this.value.trim() === '') {
-                searchTimeout = setTimeout(() => {
-                    window.location.href = '/Home/Index';
-                }, 300);
-            }
-        });
+                <h3>@product.Name</h3>
+                <p>@product.Description</p>
+
+                <div class="price">
+                    @product.Price ₴
+                </div>
+            </a>
+        </div>
     }
+</div>
+
+<!-- ФІЛЬТР ПО ЦІНІ -->
+
+@* ─────────────────────────────────────────────────────────────
+   Контейнер із товарами має мати id="productsGrid" і data-count.
+   НЕ обгортай, а додай атрибути до твого наявного div зі списком карток:
+
+   <div class="products-grid" id="productsGrid" data-count="@Model.Products.Count()">
+       ... твої картки товарів ...
+   </div>
+   ───────────────────────────────────────────────────────────── *@<script>
+// wwwroot/js/price-filter.js
+(() => {
+    'use strict';
+
+    const root = document.getElementById('priceFilter');
+    if (!root) return;
+
+    const form      = root.querySelector('.pf-form');
+    const minField  = root.querySelector('#pfMin');
+    const maxField  = root.querySelector('#pfMax');
+    const minRange  = root.querySelector('#pfMinRange');
+    const maxRange  = root.querySelector('#pfMaxRange');
+    const slider    = root.querySelector('.pf-slider');
+    const statusEl  = root.querySelector('[data-pf-status]');
+    const resetBtn  = root.querySelector('[data-pf-reset]');
+    const toggleBtn = root.querySelector('.pf-toggle');
+    const body      = root.querySelector('.pf-body-inner');
+    const grid      = document.getElementById('productsGrid');
+
+    const LIMIT_MIN   = Number(root.dataset.min);
+    const LIMIT_MAX   = Number(root.dataset.max);
+    const DEBOUNCE_MS = 5001;
+
+    const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+    const toInt = (s, fallback) => {
+        const n = parseInt(s, 10);
+        return Number.isNaN(n) ? fallback : n;
+    };
+    const fmt = n => n.toLocaleString('uk-UA');
+
+    // товар / товари / товарів
+    const plural = n => {
+        const m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return 'товар';
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'товари';
+        return 'товарів';
+    };
+
+    let lo = clamp(toInt(minField.value, LIMIT_MIN), LIMIT_MIN, LIMIT_MAX);
+    let hi = clamp(toInt(maxField.value, LIMIT_MAX), LIMIT_MIN, LIMIT_MAX);
+    if (lo > hi) [lo, hi] = [hi, lo];
+
+    let timer = null;
+    let controller = null;
+
+    const isActive = () => lo > LIMIT_MIN || hi < LIMIT_MAX;
+
+    function writeFields() {
+        minField.value = lo;
+        maxField.value = hi;
+    }
+
+    function paint() {
+        const span = LIMIT_MAX - LIMIT_MIN;
+        slider.style.setProperty('--from', ((lo - LIMIT_MIN) / span) * 100);
+        slider.style.setProperty('--to', ((hi - LIMIT_MIN) / span) * 100);
+        minRange.value = lo;
+        maxRange.value = hi;
+
+        // коли ручки зійшлися, вгорі має бути та, яку можна потягнути в бік
+        const minOnTop = lo > LIMIT_MIN + span / 2;
+        minRange.style.zIndex = minOnTop ? 3 : 2;
+        maxRange.style.zIndex = minOnTop ? 2 : 3;
+
+        resetBtn.hidden = !isActive();
+    }
+
+    const countOf = el => {
+        if (!el) return 0;
+        const n = Number(el.dataset.count);
+        return Number.isNaN(n) || el.dataset.count === undefined ? el.children.length : n;
+    };
+
+    function showStatus(n) {
+        statusEl.classList.toggle('is-empty', n === 0);
+        statusEl.textContent = n === 0
+            ? 'За такою ціною товарів немає'
+            : `Доступно ${fmt(n)} ${plural(n)}`;
+    }
+
+    function schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(apply, DEBOUNCE_MS);
+    }
+
+    async function apply() {
+        clearTimeout(timer);
+
+        const params = new URLSearchParams();
+        new FormData(form).forEach((value, key) => {
+            if (key === 'minPrice' || key === 'maxPrice') return;
+            if (String(value) !== '') params.append(key, value);
+        });
+        if (lo > LIMIT_MIN) params.set('minPrice', lo);
+        if (hi < LIMIT_MAX) params.set('maxPrice', hi);
+
+        const target = new URL(form.action, location.href);
+        target.search = params.toString();
+
+        if (!grid) { location.href = target.href; return; }
+
+        if (controller) controller.abort();
+        const ctrl = new AbortController();
+        controller = ctrl;
+        grid.classList.add('is-loading');
+
+        try {
+            const res = await fetch(target, {
+                signal: ctrl.signal,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            const fresh = doc.getElementById('productsGrid');
+            if (!fresh) throw new Error('productsGrid not found in response');
+
+            grid.innerHTML = fresh.innerHTML;
+            grid.dataset.count = countOf(fresh);
+            history.replaceState(null, '', target);
+            showStatus(countOf(grid));
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+            location.href = target.href;   // запасний варіант: звичайне перезавантаження
+        } finally {
+            if (controller === ctrl) grid.classList.remove('is-loading');
+        }
+    }
+
+    // ---- повзунки ----
+    minRange.addEventListener('input', () => {
+        lo = Math.min(Number(minRange.value), hi);
+        minField.value = lo;
+        paint();
+        schedule();
+    });
+    maxRange.addEventListener('input', () => {
+        hi = Math.max(Number(maxRange.value), lo);
+        maxField.value = hi;
+        paint();
+        schedule();
+    });
+
+    // ---- ручне введення: оновлюємо під час друку, виправляємо після виходу з поля ----
+    function onType() {
+        const a = toInt(minField.value, NaN);
+        const b = toInt(maxField.value, NaN);
+        if (Number.isNaN(a) || Number.isNaN(b) || a > b) return;   // ще не дописав
+        lo = clamp(a, LIMIT_MIN, LIMIT_MAX);
+        hi = clamp(b, LIMIT_MIN, LIMIT_MAX);
+        paint();
+        schedule();
+    }
+
+    function commit() {
+        let a = clamp(toInt(minField.value, LIMIT_MIN), LIMIT_MIN, LIMIT_MAX);
+        let b = clamp(toInt(maxField.value, LIMIT_MAX), LIMIT_MIN, LIMIT_MAX);
+        if (a > b) [a, b] = [b, a];
+        lo = a;
+        hi = b;
+        writeFields();
+        paint();
+        apply();
+    }
+
+    [minField, maxField].forEach(f => {
+        f.addEventListener('input', onType);
+        f.addEventListener('change', commit);
+    });
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        commit();
+    });
+
+    resetBtn.addEventListener('click', () => {
+        lo = LIMIT_MIN;
+        hi = LIMIT_MAX;
+        writeFields();
+        paint();
+        apply();
+    });
+
+    // ---- згортання блока ----
+    toggleBtn.addEventListener('click', () => {
+        const collapsed = root.classList.toggle('is-collapsed');
+        toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+        body.toggleAttribute('inert', collapsed);
+    });
+
+    // ---- старт ----
+    root.querySelector('[data-pf-lo]').textContent = `${fmt(LIMIT_MIN)} ₴`;
+    root.querySelector('[data-pf-hi]').textContent = `${fmt(LIMIT_MAX)} ₴`;
+    writeFields();
+    paint();
+    if (grid) showStatus(countOf(grid));
+})();
+
 </script>
+
 
 @* Додамо трохи стилів, щоб посилання не псувало дизайн *@
 <style>

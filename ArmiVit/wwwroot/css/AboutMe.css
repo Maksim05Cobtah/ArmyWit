@@ -1052,3 +1052,138 @@ section {
 .cv + .ab {
     margin-top: 0;
 }
+
+
+
+/* ===== ПОПУЛЯРНІ ТОВАРИ ===== */
+
+.popular-section {
+    position: relative;
+    padding: 35px;
+    margin: 45px 0;
+    border-radius: 28px;
+    background: linear-gradient( 135deg, #f3eafa 0%, #eadcf3 50%, #f8e9ee 100% );
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 12px 35px rgba(90, 50, 120, 0.10);
+}
+
+/* Заголовок */
+
+.popular-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.popular-label {
+    display: inline-block;
+    padding: 7px 15px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    background: #dfcdf3;
+    color: #6334a5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.popular-header .section-title {
+    margin: 0 0 8px;
+    color: #38205f;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.popular-header p {
+    margin: 0;
+    color: #76658a;
+    font-size: 15px;
+}
+
+/* Сітка популярних товарів */
+
+.popular-section .products {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+/* Картки використовують ті самі класи */
+
+.popular-section .product-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 15px;
+    box-shadow: 0 7px 20px rgba(75, 40, 100, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .popular-section .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 28px rgba(75, 40, 100, 0.16);
+    }
+
+/* Фото */
+
+.popular-section .img-placeholder {
+    overflow: hidden;
+    border-radius: 15px;
+    background: #f5f5f5;
+}
+
+    .popular-section .img-placeholder img {
+        width: 100%;
+        height: 230px;
+        object-fit: contain;
+        display: block;
+    }
+
+/* Назва */
+
+.popular-section .product-card h3 {
+    color: #292333;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 20px 0 10px;
+}
+
+/* Опис */
+
+.popular-section .product-card p {
+    color: #80758c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Ціна */
+
+.popular-section .price {
+    color: #713dc2;
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 25px;
+}
+
+/* Адаптивність */
+
+@media (max-width: 900px) {
+    .popular-section .products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .popular-section {
+        padding: 20px;
+        margin: 30px 0;
+    }
+
+        .popular-section .products {
+            grid-template-columns: 1fr;
+        }
+
+    .popular-header .section-title {
+        font-size: 24px;
+    }
+}

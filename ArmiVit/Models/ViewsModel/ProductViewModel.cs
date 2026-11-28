@@ -16,6 +16,12 @@ namespace ArmiVit.Models.ViewsModel
 
         public string? SearchTerm { get; set; }
 
+        // Фільтр по ціні
+        public decimal PriceRangeMin { get; set; }   // межі слайдера (найдешевший товар)
+        public decimal PriceRangeMax { get; set; }   // межі слайдера (найдорожчий товар)
+        public decimal? MinPrice { get; set; }       // що вибрав користувач
+        public decimal? MaxPrice { get; set; }
+
         public List<Product> Products { get; set; }
         public List<Categories> Categories { get; set; }
     }
