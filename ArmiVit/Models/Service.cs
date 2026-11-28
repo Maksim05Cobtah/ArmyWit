@@ -21,6 +21,6 @@ namespace ArmiVit.Models
 
         public bool? IsAccompaniment { get; set; } = false;
         public bool? IsPgkOffers { get; set; } = false;
-        public bool? IsService { get; set; } = true;
+        public bool? IsService { get; set; } = false;
     }
 }

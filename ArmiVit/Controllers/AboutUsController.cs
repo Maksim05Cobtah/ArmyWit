@@ -68,7 +68,7 @@ namespace ArmiVit.Controllers
                         AboutMe = aboutPage.AboutMeText1,
                         Experience = aboutPage.ExperienceText1,
                         ImagePath = aboutPage.Images?.ImgPath,
-                        Services = aboutPage.Services?.ToList() ?? new List<Service>()
+                        Services = aboutPage.Services?.Where(x => x.IsDeleted != true).ToList() ?? new List<Service>()
                     });
                 }
             }
@@ -99,24 +99,66 @@ namespace ArmiVit.Controllers
             return lastsave.Id;
         }
 
+        [HttpPost]
+
+        public IActionResult DeleteService(int id)
+        {
+            var service = _context.Services.Where(x => x.Id == id).FirstOrDefault();
+            service.IsDeleted = true;
+            _context.SaveChanges();
+
+            return Ok();
+        }
+
 
         [HttpPost]
         public async Task<IActionResult> SaveServices(List<Service> services)
-        { int AboutPageId = await GetLastSaveId();
+        {
+            int aboutPageId = await GetLastSaveId();
+
             foreach (var service in services)
             {
-                service.AboutPageId = AboutPageId;  
                 if (service.Id == 0)
                 {
+                    service.AboutPageId = aboutPageId;
                     _context.Services.Add(service);
                 }
                 else
                 {
-                    _context.Services.Update(service);
+                    var existingService = await _context.Services
+                        .Include(s => s.Results)
+                        .Include(s => s.GetIns)
+                        .FirstOrDefaultAsync(s => s.Id == service.Id);
+
+                    if (existingService == null)
+                        continue;
+
+                    existingService.Name = service.Name;
+                    existingService.Price = service.Price;
+                    existingService.Time = service.Time;
+
+                    existingService.IsDeleted = service.IsDeleted;
+
+                    existingService.IsPgkOffers = service.IsPgkOffers;
+                    existingService.IsService = service.IsService;
+                    existingService.IsAccompaniment = service.IsAccompaniment;
+                    existingService.Results = service.Results
+                        .Where(x => x.Texts != null &&
+                                    x.Texts != String.Empty &&
+                                    x.Texts != " " &&
+                                    x.Texts != "null")
+                        .ToList();
+
+                    existingService.GetIns = service.GetIns
+                        .Where(x => x.Texts != null &&
+                                    x.Texts != String.Empty &&
+                                    x.Texts != " " &&
+                                    x.Texts != "null")
+                        .ToList();
                 }
             }
-           
 
+            await _context.SaveChangesAsync();
 
             return Ok();
         }
@@ -160,12 +202,11 @@ namespace ArmiVit.Controllers
             }
 
             // Видаляємо старі послуги
-            _context.Services.RemoveRange(conf.Services);
 
             await _context.SaveChangesAsync();
 
             // Додаємо нові послуги
-            var services = model.Services ?? new List<Service>();
+/*            var services = model.Services ?? new List<Service>();
 
             foreach (var service in services)
             {
@@ -177,9 +218,11 @@ namespace ArmiVit.Controllers
 
                 foreach (var result in service.Results ?? new List<Result>())
                     result.Id = 0;
-            }
+            }*/
 
-            _context.Services.AddRange(services);
+            await SaveServices(model.Services);
+/*
+            _context.Services.AddRange(services);*/
 
             await _context.SaveChangesAsync();
 

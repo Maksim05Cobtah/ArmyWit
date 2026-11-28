@@ -69,7 +69,7 @@
                 <p>Ціна</p>
                 <input name="Services[${uit}].Price" required placeholder="Ціна" value = ${service.price}>
                 <p>Час роботи</p>
-                <input name="Services[${uit}].Time" required placeholder="Ціна" value = ${service.Time}>
+                <input name="Services[${uit}].Time" required placeholder="Ціна" value = ${service.time}>
                 <div class="product-field getins-container">`;
                  for (let i = 0; i < service.getIns.length; i++) {
        htmlX += `
@@ -94,27 +94,61 @@
                     
                 </div> 
                 <label>
-      <input type="radio" class="service-type-radio" name="Services[${uit}].IsPgkOffers" value="Services[${uit}].IsPgkOffers" />
-      PGK Offers
-    </label>
+                                    <input type="radio" class="service-type-radio"
+                                        name="Services[${uit}].IsPgkOffers"
+                                        data-type="Services[${uit}].IsPgkOffers" 
+                                        
+                                         ${service.isPgkOffers ? "checked" : ""}
+                                        >
+                                    PGK Offers
+                                </label>
 
-    <label>
-      <input type="radio" class="service-type-radio" name="Services[${uit}].IsService" value="Services[${uit}].IsService" />
-      Service
-    </label>
+                                <label>
+                                    <input type="radio" class="service-type-radio"
+                                        name="Services[${uit}].IsService"
+                                        data-type="Services[${uit}].IsService"
+                               
 
-    <label>
-      <input type="radio" class="service-type-radio" name="Services[${uit}].IsAccompaniment" value="Services[${uit}].IsAccompaniment" />
-      Accompaniment
-    </label>
+                                        ${service.isService ? "checked" : ""}>
+                                    Service
+                                </label>
 
-                <button type="button" class="delete-specification delete-dynamic-row">×</button>
+                                <label>
+                                    <input type="radio" class="service-type-radio"
+                                        name="Services[${uit}].IsAccompaniment"
+                                        data-type="Services[${uit}].IsAccompaniment"
+                                                                            
+
+                                       ${service.isAccompaniment ? "checked" : ""} >
+                                    Accompaniment
+                                </label>
+
+                        <button type="button"
+        class="delete-specification delete-dynamic-row"
+        data-id="${service.id}">
+        ×
+    </button>
 
             </section>
         `; 
         specification.innerHTML = htmlX;
 
         specificationsContainer.appendChild(specification);
+            let radios = document.querySelectorAll(".service-type-radio");
+
+            radios.forEach(radio => {
+            radio.addEventListener("change", () => {
+            let result = {
+                IsPgkOffers: false,
+                IsService: true,
+                IsAccompaniment: false
+            };
+
+            result[radio.value] = true;
+
+            console.log(result);
+        });
+    });
     }
 
    
@@ -127,6 +161,9 @@
 
         const specification = document.createElement("div");
         specification.className = "specification-row";
+
+            console.log(services[currentIndex]);
+            console.log(services)
 
         specification.innerHTML = `
             <section class="product-section">
@@ -157,13 +194,19 @@
       Accompaniment
     </label>
 
-                <button type="button" class="delete-specification delete-dynamic-row">×</button>
+                        <button type="button"
+        class="delete-specification delete-dynamic-row"
+                           data-id="null">
+        ×
+    </button>
+
      
             </section>
         `;
 
         specificationsContainer.appendChild(specification);
         serviceslen++; 
+        
     });
 
     document.addEventListener("click", function (e) {
@@ -186,7 +229,7 @@
 
             const newRow = document.createElement("div");
             newRow.className = "specification-row-item";
-            newRow.innerHTML = `<input name="Services[${serviceIndex}].GetIns[${currentCount}].Texts" required placeholder="Включає..." />`;
+            newRow.innerHTML = `<input name="Services[${serviceIndex}].GetIns[${currentCount}].Texts"  placeholder="Включає..." />`;
             container.insertBefore(newRow, e.target); 
         }
 
@@ -200,7 +243,7 @@
 
             const newRow = document.createElement("div");
             newRow.className = "specification-row-item";
-            newRow.innerHTML = `<input name="Services[${serviceIndex}].Results[${currentCount}].Texts" required placeholder="Результат..." />`;
+            newRow.innerHTML = `<input name="Services[${serviceIndex}].Results[${currentCount}].Texts"  placeholder="Результат..." />`;
             container.insertBefore(newRow, e.target);
         }
     });
@@ -214,15 +257,56 @@
             }
         }
     });
-        document.addEventListener("change", function (e) {
+document.addEventListener("change", function (e) {
         if (e.target.classList.contains("service-type-radio") && e.target.checked) {
             const currentSection = e.target.closest(".product-section");
+
             currentSection.querySelectorAll(".service-type-radio").forEach(radio => {
                 if (radio !== e.target) {
                     radio.checked = false;
-                    radio.value= false;
                 }
             });
+
+            const index = Number(e.target.name.match(/\d+/)[0]);
+            const service = services[index];
+
+            service.IsPgkOffers = false;
+            service.IsService = false;
+            service.IsAccompaniment = false;
+
+            const property = e.target.dataset.type.split(".").pop();
+
+            service[property] = true;
+
+            ["IsPgkOffers", "IsService", "IsAccompaniment"].forEach(key => {
+                const input = currentSection.querySelector(
+                    `input[name="Services[${index}].${key}"]`
+                );
+
+                if (input) {
+                    input.value = service[key];
+                }
+            });
+
+            console.log(service);
         }
     });
+
+        document.addEventListener("click", async function(e) {
+        if (e.target.classList.contains("delete-dynamic-row")) {
+            const id = e.target.dataset.id;
+            if (id === "null" ){
+                    e.target.closest(".specification-row").remove();
+            }
+
+            const response = await fetch(`/AboutUs/DeleteService?id=${id}`, {
+                method: "POST"
+            });
+
+            if (response.ok) {
+                e.target.closest(".specification-row").remove();
+            }
+        }
+    });
+        
 </script>
