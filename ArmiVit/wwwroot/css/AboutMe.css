@@ -72,6 +72,98 @@
     outline-offset: 3px;
 }
 
+.posluhuH2 {
+    font-size: 3.4rem;
+    text-align: center;
+    color: #bdb7e2;
+    
+    font-weight: bolder;
+}
+
+.posluhuBackground {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #bdb7e2;
+    width: 100%;
+}
+
+.mainDiv{
+    width:100%;
+    display:flex;
+}
+
+.textDiv{
+    width: 70%;
+    font-size: 1.6rem;
+    margin-top: 3vh;
+}
+
+timeDiv {
+    width: 29%;
+    
+}
+
+.timeDiv p {
+    font-size: 2.5rem;
+    background-color: #bdb7e2;
+    border-radius: 70px;
+    padding: 15px;
+    font-weight: 700;
+}
+.bigDiv{
+    margin: 0 auto;
+    width: 60%;
+}
+
+.name{
+    text-align: center;
+    font-size: 2.5rem;
+}
+
+.priceDiv {
+    width: 40%;
+    text-align: center;
+    margin: 0 auto;
+}
+
+    .priceDiv p {
+        background: #bdb7e2;
+        font-size: 2rem;
+        font-weight: 700;
+        border-radius: 50px;
+        padding: 15px;
+    }
+
+.posluhuSection {
+    background-color: #fdffccd6;
+    border-radius: 20px;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    color: #2d2c3a;
+    margin-top: 2vh;
+}
+
+.mainH2 {
+    font-size: 2.6rem;
+    font-family: 'Underdog', 'Oswald', 'Impact', sans-serif;
+    font-weight: 400;
+    color: #3a384d;
+    
+}
+
+.hr {
+    width: 100%;
+    color: #bdb7e2;
+    height: 7px!important;
+}
+
+.mainList{
+    font-size: 1.5rem;
+}
+
+.mainList2{
+    font-size: 1.5rem;
+}
 /* Контейнер із послугами (скидає успадкований line-height від кнопки) */
 .about-form #specificationsContainer {
     display: grid;
