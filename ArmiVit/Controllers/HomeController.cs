@@ -110,9 +110,11 @@ namespace ArmiVit.Controllers
         public IActionResult Privacy()
         {
             var about = _context.AboutPages.Include(c => c.Images).FirstOrDefault();
+            var privacy = _context.Services.Include(p => p.Results).Include(p => p.GetIns).ToList();
             var aboutme = new AboutPageViewModel()
             {
-                About = about
+                About = about,
+                Services = privacy
 
             };
 
