@@ -392,4 +392,386 @@ body {
 .product-link {
     text-decoration: none;
     color: inherit;
-}5
+}
+
+/* wwwroot/css/price-filter.css */
+
+.price-filter {
+    --pf-accent: #7c4dde;
+    --pf-accent-light: #a78bfa;
+    --pf-ink: #3b1f7a;
+    --pf-muted: #7a6aa6;
+    --pf-line: rgba(91, 47, 176, .16);
+    --pf-thumb: 32px;
+    --pf-max: 680px; /* максимальна ширина блока на комп'ютері */
+
+    width: 100%;
+    margin: 0 0 32px;
+    padding: 26px 32px 28px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, .62);
+    border: 1px solid rgba(255, 255, 255, .85);
+    box-shadow: 0 24px 48px -24px rgba(91, 47, 176, .4);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: var(--pf-ink);
+    font-family: inherit;
+}
+
+    .price-filter *,
+    .price-filter *::before,
+    .price-filter *::after {
+        box-sizing: border-box;
+    }
+
+    .price-filter [hidden] {
+        display: none !important;
+    }
+
+    /* ---------- заголовок (кнопка згортання) ---------- */
+    .price-filter .pf-toggle {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border-radius: 10px;
+    }
+
+.pf-title {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.pf-chevron {
+    flex: none;
+    color: var(--pf-muted);
+    transition: transform .25s ease;
+}
+
+.pf-toggle[aria-expanded="false"] .pf-chevron {
+    transform: rotate(180deg);
+}
+
+.price-filter .pf-toggle:focus-visible,
+.price-filter .pf-reset:focus-visible {
+    outline: 3px solid rgba(124, 77, 222, .45);
+    outline-offset: 4px;
+}
+
+/* ---------- згортання ---------- */
+.pf-body {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .25s ease;
+}
+
+.price-filter.is-collapsed .pf-body {
+    grid-template-rows: 0fr;
+}
+
+.pf-body-inner {
+    min-height: 0;
+    overflow: hidden;
+    padding: 22px 14px 6px; /* запас, щоб не обрізались тіні повзунків */
+    margin: 0 -14px;
+}
+
+/* ---------- поля "від" / "до" ---------- */
+.pf-fields {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+}
+
+.pf-sep {
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--pf-muted);
+    opacity: .55;
+}
+
+.pf-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 70px;
+    padding: 0 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .88);
+    box-shadow: inset 0 0 0 1px var(--pf-line);
+    cursor: text;
+    transition: box-shadow .15s ease;
+}
+
+    .pf-field:focus-within {
+        box-shadow: inset 0 0 0 2px var(--pf-accent), 0 0 0 5px rgba(124, 77, 222, .16);
+    }
+
+.pf-field-label {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--pf-muted);
+}
+
+.pf-value {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.pf-input {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--pf-ink);
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+    .pf-input::-webkit-outer-spin-button,
+    .pf-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+.pf-cur {
+    flex: none;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--pf-muted);
+}
+
+/* ---------- слайдер з двома ручками ---------- */
+.pf-slider {
+    position: relative;
+    height: var(--pf-thumb);
+    margin-top: 34px;
+}
+
+.pf-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 8px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: var(--pf-line);
+}
+
+.pf-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pf-accent-light), var(--pf-accent));
+    left: calc(var(--pf-thumb) / 2 + (100% - var(--pf-thumb)) * var(--from, 0) / 100);
+    width: calc((100% - var(--pf-thumb)) * (var(--to, 100) - var(--from, 0)) / 100);
+}
+
+.pf-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    pointer-events: none; /* ловимо лише ручки, а не всю доріжку */
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+    .pf-range::-webkit-slider-runnable-track {
+        -webkit-appearance: none;
+        height: var(--pf-thumb);
+        background: transparent;
+    }
+
+    .pf-range::-moz-range-track {
+        height: var(--pf-thumb);
+        background: transparent;
+    }
+
+    .pf-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        pointer-events: auto;
+        box-sizing: border-box;
+        width: var(--pf-thumb);
+        height: var(--pf-thumb);
+        border-radius: 50%;
+        border: 8px solid var(--pf-accent);
+        background: #fff;
+        box-shadow: 0 6px 14px rgba(91, 47, 176, .35);
+        cursor: grab;
+        transition: box-shadow .15s ease;
+    }
+
+    .pf-range::-moz-range-thumb {
+        pointer-events: auto;
+        box-sizing: border-box;
+        width: var(--pf-thumb);
+        height: var(--pf-thumb);
+        border-radius: 50%;
+        border: 8px solid var(--pf-accent);
+        background: #fff;
+        box-shadow: 0 6px 14px rgba(91, 47, 176, .35);
+        cursor: grab;
+        transition: box-shadow .15s ease;
+    }
+
+    .pf-range:active::-webkit-slider-thumb,
+    .pf-range:focus-visible::-webkit-slider-thumb {
+        cursor: grabbing;
+        box-shadow: 0 0 0 10px rgba(124, 77, 222, .18), 0 6px 14px rgba(91, 47, 176, .35);
+    }
+
+    .pf-range:active::-moz-range-thumb,
+    .pf-range:focus-visible::-moz-range-thumb {
+        cursor: grabbing;
+        box-shadow: 0 0 0 10px rgba(124, 77, 222, .18), 0 6px 14px rgba(91, 47, 176, .35);
+    }
+
+.pf-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pf-muted);
+}
+
+/* ---------- низ: скільки товарів + скидання ---------- */
+.pf-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--pf-line);
+}
+
+.pf-status {
+    margin: 0;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(124, 77, 222, .12);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--pf-ink);
+}
+
+    .pf-status:empty {
+        display: none;
+    }
+
+    .pf-status.is-empty {
+        background: rgba(190, 40, 90, .1);
+        color: #a3204f;
+    }
+
+.price-filter .pf-reset {
+    all: unset;
+    box-sizing: border-box;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--pf-accent);
+    cursor: pointer;
+}
+
+.pf-reset:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* ---------- список товарів під час оновлення ---------- */
+#productsGrid {
+    transition: opacity .2s ease;
+}
+
+    #productsGrid.is-loading {
+        opacity: .4;
+        pointer-events: none;
+    }
+
+/* ---------- телефон ---------- */
+@media (max-width: 600px) {
+    .price-filter {
+        --pf-thumb: 36px; /* більші ручки під палець */
+        padding: 20px 18px 20px;
+        border-radius: 24px;
+        margin-bottom: 24px;
+    }
+
+    .pf-title {
+        font-size: 21px;
+    }
+
+    .pf-body-inner {
+        padding-top: 18px;
+    }
+
+    .pf-fields {
+        gap: 10px;
+    }
+
+    .pf-field {
+        height: 64px;
+        padding: 0 14px;
+        border-radius: 18px;
+    }
+
+    .pf-input {
+        font-size: 21px;
+    }
+
+    .pf-cur {
+        font-size: 16px;
+    }
+
+    .pf-slider {
+        margin-top: 28px;
+    }
+}
+
+@media (max-width: 360px) {
+    .pf-fields {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .pf-sep {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-body, .pf-chevron, .pf-field, .pf-range::-webkit-slider-thumb, #productsGrid {
+        transition: none;
+    }
+}

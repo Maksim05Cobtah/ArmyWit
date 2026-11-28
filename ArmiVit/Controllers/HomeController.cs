@@ -17,10 +17,15 @@ namespace ArmiVit.Controllers
         }
 
         public IActionResult Index(
-            string? searchTerm,
-            decimal? minPrice,
-            decimal? maxPrice)
+     string? searchTerm,
+     decimal? minPrice,
+     decimal? maxPrice)
         {
+            // Найдорожчий товар серед усіх НЕ видалених (не залежить від пошуку і фільтра)
+            var maxProductPrice = _context.Products
+                .Where(p => !p.IsDeleted)
+                .Max(p => (decimal?)p.Price) ?? 0;
+
             // Беремо лише НЕ видалені товари
             var productsQuery = _context.Products
                 .Where(p => !p.IsDeleted)
@@ -59,7 +64,8 @@ namespace ArmiVit.Controllers
             {
                 Products = products,
                 Categories = categories,
-                SearchTerm = searchTerm
+                SearchTerm = searchTerm,
+                PriceRangeMax = maxProductPrice   // додано: кінець шкали
             };
 
             return View(model);
