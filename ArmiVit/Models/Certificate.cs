@@ -4,6 +4,8 @@
     {
         public int Id { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
-        public int Order { get; set; } = 0;
+
+        public int AboutPageId { get; set; }
+        public AboutPage AboutPage { get; set; }
     }
 }

@@ -8,6 +8,8 @@
 
         public string AboutMe { get; set; }
         public string Experience { get; set; }
+        public List<IFormFile> Certeficate_Images { get; set; } = new List<IFormFile>();
         public List<Service> Services { get; set; } = new List<Service>();
+        public List<Certificate> Certeficates { get; set; } = new List<Certificate>();
     }
 }

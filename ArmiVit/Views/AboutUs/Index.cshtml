@@ -38,6 +38,24 @@
         
     }
 
+    <div class="form-group">
+        <label>Сертефікати</label>
+        @foreach (var cef in Model.Certeficates)
+        {   
+            <div class="image-view">
+    <img src="@cef.ImageUrl" alt="Сертифікат" style="max-width: 200px;" />
+
+    <button type="button"
+            class="delete-specification delete-dynamic-row"
+            data-id="@cef.Id"
+            data-route="certf">
+        ×
+    </button>
+</div>
+        }
+        <input type="file" id="imagesInput" accept="image/*" asp-for="Certeficate_Images" multiple/>
+    </div>
+
     <button type="submit">Зберегти</button>
 
 </form>
@@ -292,20 +310,34 @@ document.addEventListener("change", function (e) {
         }
     });
 
-        document.addEventListener("click", async function(e) {
-        if (e.target.classList.contains("delete-dynamic-row")) {
-            const id = e.target.dataset.id;
-            if (id === "null" ){
-                    e.target.closest(".specification-row").remove();
-            }
+            document.addEventListener("click", async function(e) {
+        const button = e.target.closest(".delete-dynamic-row");
 
-            const response = await fetch(`/AboutUs/DeleteService?id=${id}`, {
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const route = button.dataset.route;
+
+        if (id === "null" || id === "0") {
+            button.closest(".specification-row, .image-view")?.remove();
+            return;
+        }
+
+        let response;
+
+        if (route === "certf") {
+            response = await fetch(`/AboutUs/DeleteCerteficate?id=${id}`, {
                 method: "POST"
             });
+        }
+        else {
+            response = await fetch(`/AboutUs/DeleteService?id=${id}`, {
+                method: "POST"
+            });
+        }
 
-            if (response.ok) {
-                e.target.closest(".specification-row").remove();
-            }
+        if (response.ok) {
+            button.closest(".specification-row, .image-view")?.remove();
         }
     });
         
