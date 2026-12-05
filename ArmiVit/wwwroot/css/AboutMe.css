@@ -632,6 +632,133 @@
     }
 }
 
+.certificatesSection {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 30px;
+    background: #f8f5c9;
+    border-radius: 15px;
+    margin-top: 2vh;
+}
+
+/* Заголовок */
+
+.certificatesHeader {
+    background: #bdb6dc;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.certificatesTitle {
+    position: relative;
+    font-size: 35px;
+    font-weight: bold;
+    color: black;
+    text-align: center;
+    margin: 0;
+    z-index: 1;
+}
+
+    .certificatesTitle::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 75px;
+        border: 1px solid white;
+        border-radius: 50%;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: -1;
+    }
+
+/* Сітка сертифікатів */
+
+.certificatesGrid {
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 0 35px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.certificatesCard {
+    background: white;
+    padding: 3px;
+    border: 1px solid #c7c7a8;
+    border-radius: 5px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    height: 280px;
+    box-sizing: border-box;
+}
+
+    .certificatesCard a {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+.certificatesImage {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Нижній текст */
+
+.certificatesFooter {
+    background: #bdb6dc;
+    padding: 18px 20px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+    .certificatesFooter p {
+        color: black;
+        font-size: 20px;
+        font-weight: bold;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+/* Адаптація */
+
+@media (max-width: 900px) {
+    .certificatesGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .certificatesSection {
+        padding: 20px;
+    }
+
+    .certificatesGrid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .certificatesCard {
+        height: 200px;
+    }
+
+    .certificatesTitle {
+        font-size: 26px;
+    }
+
+    .certificatesFooter p {
+        font-size: 15px;
+    }
+}
+
 /* Контейнер із послугами (скидає успадкований line-height від кнопки) */
 .about-form #specificationsContainer {
     display: grid;
