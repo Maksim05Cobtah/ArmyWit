@@ -1,41 +1,138 @@
 ﻿@model Models.Product
+
 @{
     ViewData["Title"] = Model.Name;
+    var categoryName = Model.Category?.Name ?? "Без категорії";
 }
 
-<div class="container">
-    <div class="product-details" style="margin-top: 50px; display: flex; gap: 30px; align-items: start;">
+<section class="pd-page">
 
-        <div class="product-image" style="flex: 1; max-width: 500px;">
+    <nav class="pd-breadcrumb" aria-label="breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Головна</a>
+        <span class="pd-sep">/</span>
+        <a asp-controller="Home" asp-action="Category" asp-route-id="@Model.CategoryId">@categoryName</a>
+        <span class="pd-sep">/</span>
+        <span class="pd-current">@Model.Name</span>
+    </nav>
+
+    <article class="pd-card">
+
+        <!-- Фото -->
+        <div class="pd-media">
             @if (!string.IsNullOrEmpty(Model.ImagePath))
             {
-                <img src="~/images/@Model.ImagePath" alt="@Model.Name" style="width: 100%; border-radius: 10px;" />
+                <img src="~/images/@Model.ImagePath" alt="@Model.Name" />
             }
             else
             {
-                <div style="width: 100%; height: 300px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
-                    Немає фото
+                <div class="pd-noimage">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <path d="M21 15l-5-5L5 21"></path>
+                    </svg>
+                    <span>Фото відсутнє</span>
                 </div>
+            }
+
+            @if (Model.IsPopular)
+            {
+                <span class="pd-badge">★ Вибір покупців</span>
             }
         </div>
 
-        <div class="product-info" style="flex: 1;">
-            <nav style="margin-bottom: 20px;">
-                <a asp-controller="Home" asp-action="Index" style="color: #666; text-decoration: none;">← Назад до каталогу</a>
-            </nav>
+        <!-- Інформація -->
+        <div class="pd-info">
+            <a class="pd-back" asp-controller="Home" asp-action="Index">← Назад до каталогу</a>
 
-            <h1 style="font-size: 2.5rem; margin-bottom: 20px;">@Model.Name</h1>
+            <a class="pd-chip" asp-controller="Home" asp-action="Category" asp-route-id="@Model.CategoryId">@categoryName</a>
 
-            <div class="description" style="font-size: 1.1rem; line-height: 1.6; color: #444; margin-bottom: 30px;">
-                @Model.Description
+            <h1 class="pd-title">@Model.Name</h1>
+
+            <div class="pd-price">@Model.Price.ToString("N2") ₴</div>
+
+            <div class="pd-block">
+                <h2 class="pd-block-title">Опис</h2>
+                @if (string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p class="pd-description pd-muted">Опис поки що відсутній.</p>
+                }
+                else
+                {
+                    <p class="pd-description">@Model.Description</p>
+                }
             </div>
 
-            <div class="price" style="font-size: 2rem; font-weight: bold; color: #2ecc71; margin-bottom: 20px;">
-                @Model.Price ₴
+            <div class="pd-block">
+                <h2 class="pd-block-title">Характеристики</h2>
+                <dl class="pd-specs">
+                    <div class="pd-spec">
+                        <dt>Категорія</dt>
+                        <dd>@categoryName</dd>
+                    </div>
+                    <div class="pd-spec">
+                        <dt>Популярний товар</dt>
+                        <dd>
+                            @if (Model.IsPopular)
+                            {
+                                <span class="pd-tag pd-tag-yes">★ Так</span>
+                            }
+                            else
+                            {
+                                <span class="pd-tag pd-tag-no">Ні</span>
+                            }
+                        </dd>
+                    </div>
+                </dl>
             </div>
-
-           
         </div>
 
-    </div>
-</div>
+        <!-- Замовити консультацію -->
+        <section class="pd-consult" id="consultation">
+            <div class="pd-consult-head">
+                <span class="pd-consult-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="pd-consult-title">Замовити консультацію</h2>
+                    <p class="pd-consult-text">Залиште контакти — ми передзвонимо, відповімо на запитання та допоможемо з вибором.</p>
+                </div>
+            </div>
+
+            <div class="pd-consult-body">
+            @if (TempData["ConsultationSent"] != null)
+            {
+                <div class="pd-consult-ok" role="status">
+                    <span class="pd-consult-ok-mark" aria-hidden="true">✓</span>
+                    <span>Дякуємо! Ми отримали вашу заявку й зв’яжемося з вами найближчим часом.</span>
+                </div>
+            }
+            else
+            {
+                if (TempData["ConsultationError"] is string consultError)
+                {
+                    <div class="pd-consult-error" role="alert">@consultError</div>
+                }
+
+                <form asp-controller="Home" asp-action="Consultation" method="post" class="pd-consult-form">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+
+                    <input class="pd-input" type="text" name="customerName"
+                           placeholder="Ваше ім’я" autocomplete="name"
+                           maxlength="60" required />
+
+                    <input class="pd-input" type="tel" name="phone"
+                           placeholder="+380 __ ___ __ __" autocomplete="tel" inputmode="tel"
+                           pattern="[0-9+()\s\-]{10,}" title="Введіть номер телефону, мінімум 10 цифр"
+                           maxlength="20" required />
+
+                    <button type="submit" class="pd-consult-btn">Замовити</button>
+                </form>
+            }
+            </div>
+        </section>
+
+    </article>
+</section>

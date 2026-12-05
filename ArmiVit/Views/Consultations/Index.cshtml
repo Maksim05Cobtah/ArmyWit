@@ -1,0 +1,123 @@
+﻿@model List<ConsultationRequest>
+
+@{
+    ViewData["Title"] = "Замовлені консультації";
+
+    string status = ViewBag.Status as string ?? "";
+    int newCount = (int)ViewBag.NewCount;
+    int doneCount = (int)ViewBag.DoneCount;
+}
+
+@functions {
+    // Дати в базі зберігаються в UTC, показуємо за київським часом
+    static readonly TimeZoneInfo Kyiv = FindKyiv();
+
+    static TimeZoneInfo FindKyiv()
+    {
+        foreach (var id in new[] { "Europe/Kyiv", "Europe/Kiev", "FLE Standard Time" })
+        {
+            try { return TimeZoneInfo.FindSystemTimeZoneById(id); } catch { }
+        }
+        return TimeZoneInfo.Local;
+    }
+}
+
+<section class="cr-page">
+
+    <header class="cr-head">
+        <div>
+            <h1 class="cr-title">Замовлені консультації</h1>
+            <p class="cr-sub">Заявки, які залишили покупці на сторінках товарів</p>
+        </div>
+
+        <nav class="cr-tabs" aria-label="Фільтр заявок">
+            <a asp-action="Index" class="cr-tab @(status == "" ? "is-active" : "")">
+                Усі <span>@(newCount + doneCount)</span>
+            </a>
+            <a asp-action="Index" asp-route-status="new" class="cr-tab @(status == "new" ? "is-active" : "")">
+                Нові <span>@newCount</span>
+            </a>
+            <a asp-action="Index" asp-route-status="done" class="cr-tab @(status == "done" ? "is-active" : "")">
+                Оброблені <span>@doneCount</span>
+            </a>
+        </nav>
+    </header>
+
+    @if (!Model.Any())
+    {
+        <div class="cr-empty">
+            <span class="cr-empty-icon" aria-hidden="true">☎</span>
+            <p>@(status == "" ? "Заявок на консультацію поки що немає." : "У цьому розділі заявок немає.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="cr-card">
+            <table class="cr-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Клієнт</th>
+                        <th>Телефон</th>
+                        <th>Товар</th>
+                        <th>Статус</th>
+                        <th class="cr-th-actions">Дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        var local = TimeZoneInfo.ConvertTimeFromUtc(
+                            DateTime.SpecifyKind(c.CreatedAt, DateTimeKind.Utc), Kyiv);
+                        var tel = new string(c.Phone.Where(ch => char.IsDigit(ch) || ch == '+').ToArray());
+                        var productAlive = c.ProductId != null && c.Product != null && !c.Product.IsDeleted;
+
+                        <tr class="@(c.IsProcessed ? "is-done" : "")">
+                            <td data-label="Дата" class="cr-date">@local.ToString("dd.MM.yyyy HH:mm")</td>
+
+                            <td data-label="Клієнт"><strong>@c.CustomerName</strong></td>
+
+                            <td data-label="Телефон">
+                                <a class="cr-phone" href="tel:@tel">@c.Phone</a>
+                            </td>
+
+                            <td data-label="Товар">
+                                @if (productAlive)
+                                {
+                                    <a class="cr-product" asp-controller="Home" asp-action="Pigeon" asp-route-id="@c.ProductId">@c.ProductName</a>
+                                }
+                                else
+                                {
+                                    <span class="cr-muted">@(c.ProductName ?? "—")</span>
+                                }
+                            </td>
+
+                            <td data-label="Статус">
+                                <span class="cr-status @(c.IsProcessed ? "is-done" : "is-new")">
+                                    @(c.IsProcessed ? "Оброблено" : "Нова")
+                                </span>
+                            </td>
+
+                            <td class="cr-actions">
+                                <form asp-action="ToggleProcessed" method="post">
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <input type="hidden" name="status" value="@status" />
+                                    <button type="submit" class="cr-btn cr-btn-main">
+                                        @(c.IsProcessed ? "Повернути в нові" : "Позначити обробленою")
+                                    </button>
+                                </form>
+
+                                <form asp-action="Delete" method="post"
+                                      onsubmit="return confirm('Видалити цю заявку?');">
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <input type="hidden" name="status" value="@status" />
+                                    <button type="submit" class="cr-btn cr-btn-danger">Видалити</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

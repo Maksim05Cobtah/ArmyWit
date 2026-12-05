@@ -139,9 +139,54 @@ namespace ArmiVit.Controllers
 
         public IActionResult Pigeon(int id)
         {
-            var product = _context.Products.Find(id);
+            var product = _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefault(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null) return NotFound();
             return View(product);
-           
+        }
+
+        // Встав у HomeController. Це ЗАМІНА попереднього методу Consultation (де був TODO).
+        // Угорі файлу потрібен  using Models;  (для ConsultationRequest).
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Consultation(int productId, string? customerName, string? phone)
+        {
+            var product = _context.Products
+                .FirstOrDefault(p => p.Id == productId && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            customerName = customerName?.Trim() ?? "";
+            phone = phone?.Trim() ?? "";
+
+            var digits = phone.Count(char.IsDigit);
+
+            // Перевірка на сервері (браузерну перевірку можна обійти)
+            if (customerName.Length == 0 || customerName.Length > 60 ||
+                phone.Length > 20 || digits < 10)
+            {
+                TempData["ConsultationError"] = "Перевірте дані: вкажіть ім’я та номер телефону (мінімум 10 цифр).";
+                return RedirectToAction("Pigeon", "Home", new { id = productId }, "consultation");
+            }
+
+            _context.ConsultationRequests.Add(new ConsultationRequest
+            {
+                ProductId = product.Id,
+                ProductName = product.Name,
+                CustomerName = customerName,
+                Phone = phone,
+                CreatedAt = DateTime.UtcNow
+            });
+            _context.SaveChanges();
+
+            TempData["ConsultationSent"] = true;
+            return RedirectToAction("Pigeon", "Home", new { id = productId }, "consultation");
         }
 
     }

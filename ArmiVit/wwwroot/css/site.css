@@ -775,3 +775,506 @@ body {
         transition: none;
     }
 }
+
+
+/* ===== Сторінка товару (Pigeon) — додай у свій загальний CSS ===== */
+
+.pd-page {
+    --pd-accent: #7c4dde;
+    --pd-accent-light: #a78bfa;
+    --pd-price: #6c3df4;
+    --pd-ink: #3b1f7a;
+    --pd-text: #2b2540;
+    --pd-muted: #5f4d8f;
+    --pd-line: rgba(91, 47, 176, .16);
+    --pd-white-soft: rgba(255, 255, 255, .75);
+    --pd-gradient: linear-gradient(135deg, #c8a5ff, #f3c9a6);
+    /* Ширина як у .premium-navbar / .premium-footer: 98%, максимум 1600px.
+       Сторінка лежить усередині .container макета, який її звужує,
+       тому ширину рахуємо від вікна (vw) і центруємо відносно батька. */
+    --pd-w: min(1600px, 98vw);
+    width: var(--pd-w);
+    position: relative;
+    left: 50%;
+    margin: 40px 0 25px calc(var(--pd-w) / -2);
+    padding: 0;
+    color: var(--pd-text);
+}
+
+    .pd-page *,
+    .pd-page *::before,
+    .pd-page *::after {
+        box-sizing: border-box;
+    }
+
+/* --- Хлібні крихти --- */
+.pd-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px 12px;
+    font-size: 14px;
+    color: var(--pd-muted);
+}
+
+    .pd-breadcrumb a {
+        color: var(--pd-accent);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .pd-breadcrumb a:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+.pd-sep {
+    opacity: .5;
+}
+
+.pd-current {
+    color: var(--pd-text);
+    font-weight: 600;
+}
+
+/* --- Головна картка (стиль як у navbar / footer) --- */
+.pd-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 40px 60px;
+    padding: 35px 45px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .18);
+    backdrop-filter: blur(35px);
+    -webkit-backdrop-filter: blur(35px);
+    border: 1px solid rgba(255, 255, 255, .30);
+    box-shadow: 0 20px 60px rgba(120, 90, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+/* --- Фото --- */
+.pd-media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 520px;
+    padding: 28px;
+    background: var(--pd-white-soft);
+    border-radius: 24px;
+    box-shadow: inset 0 0 0 1px var(--pd-line);
+    overflow: hidden;
+}
+
+    .pd-media img {
+        width: 100%;
+        max-height: 600px;
+        object-fit: contain;
+        border-radius: 16px;
+        transition: transform .4s ease;
+    }
+
+    .pd-media:hover img {
+        transform: scale(1.04);
+    }
+
+.pd-noimage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--pd-accent-light);
+}
+
+.pd-badge {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: #22174b;
+    background: var(--pd-gradient);
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(167, 139, 250, .45);
+}
+
+/* --- Інформація --- */
+.pd-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.pd-back {
+    margin-bottom: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pd-muted);
+    text-decoration: none;
+    transition: color .2s ease, transform .2s ease;
+}
+
+    .pd-back:hover {
+        color: var(--pd-accent);
+        transform: translateX(-3px);
+    }
+
+.pd-chip {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--pd-accent);
+    background: rgba(255, 255, 255, .8);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--pd-line);
+    transition: background .2s ease, color .2s ease;
+}
+
+    .pd-chip:hover {
+        background: var(--pd-accent);
+        color: #fff;
+    }
+
+.pd-title {
+    margin: 0 0 18px;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    color: var(--pd-ink);
+    overflow-wrap: anywhere;
+}
+
+    /* перша літера завжди велика, навіть якщо в базі назва з малої */
+    .pd-title::first-letter {
+        text-transform: uppercase;
+    }
+
+.pd-price {
+    display: inline-block;
+    margin-bottom: 26px;
+    padding: 10px 24px;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    color: var(--pd-price);
+    background: rgba(255, 255, 255, .8);
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 1px var(--pd-line);
+}
+
+/* --- Блоки (опис, характеристики) --- */
+.pd-block {
+    width: 100%;
+    padding-top: 22px;
+    border-top: 1px solid var(--pd-line);
+}
+
+    .pd-block + .pd-block {
+        margin-top: 22px;
+    }
+
+.pd-block-title {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--pd-muted);
+}
+
+.pd-description {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.pd-muted {
+    color: var(--pd-muted);
+    font-style: italic;
+}
+
+/* --- Рядки характеристик --- */
+.pd-specs {
+    margin: 0;
+}
+
+.pd-spec {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--pd-line);
+}
+
+    .pd-spec:last-child {
+        border-bottom: 0;
+    }
+
+    .pd-spec dt {
+        margin: 0;
+        font-weight: 500;
+        color: var(--pd-muted);
+    }
+
+    .pd-spec dd {
+        margin: 0;
+        font-weight: 700;
+        text-align: right;
+    }
+
+.pd-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 999px;
+}
+
+.pd-tag-yes {
+    color: #22174b;
+    background: var(--pd-gradient);
+}
+
+.pd-tag-no {
+    color: var(--pd-muted);
+    background: rgba(255, 255, 255, .8);
+    box-shadow: inset 0 0 0 1px var(--pd-line);
+}
+
+/* ===== Замовити консультацію ===== */
+.pd-consult {
+    grid-column: 1 / -1; /* на всю ширину картки, під фото та описом */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: 24px 48px;
+    padding: 28px 34px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, .5);
+    box-shadow: inset 0 0 0 1px var(--pd-line), 0 12px 30px -16px rgba(91, 47, 176, .35);
+    scroll-margin-top: 100px;
+}
+
+.pd-consult-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.pd-consult-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #a78bfa, #f3c9a6);
+    box-shadow: 0 10px 24px rgba(124, 77, 222, .3);
+}
+
+.pd-consult-title {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--pd-ink);
+}
+
+.pd-consult-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--pd-muted);
+}
+
+.pd-consult-body {
+    min-width: 0;
+}
+
+.pd-consult-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+}
+
+/* помилка перевірки на сервері */
+.pd-consult-error {
+    margin-bottom: 12px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: rgba(190, 40, 90, .1);
+    box-shadow: inset 0 0 0 1px rgba(190, 40, 90, .25);
+    font-size: 14px;
+    font-weight: 600;
+    color: #a3204f;
+}
+
+.pd-input {
+    min-width: 0;
+    width: 100%;
+    height: 58px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 18px;
+    outline: 0;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: inset 0 0 0 1px var(--pd-line);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--pd-ink);
+    transition: box-shadow .15s ease;
+}
+
+    .pd-input::placeholder {
+        font-weight: 500;
+        color: #9a8cc0;
+    }
+
+    .pd-input:focus {
+        box-shadow: inset 0 0 0 2px var(--pd-accent), 0 0 0 5px rgba(124, 77, 222, .16);
+    }
+
+    /* автозаповнення браузера не фарбує поле в блакитний */
+    .pd-input:-webkit-autofill,
+    .pd-input:-webkit-autofill:hover,
+    .pd-input:-webkit-autofill:focus {
+        -webkit-text-fill-color: var(--pd-ink);
+        -webkit-box-shadow: 0 0 0 100px #fff inset, 0 0 0 1px var(--pd-line);
+        caret-color: var(--pd-ink);
+    }
+
+.pd-consult-btn {
+    height: 58px;
+    padding: 0 38px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--pd-gradient);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    color: #22174b;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+    .pd-consult-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, .18);
+    }
+
+    .pd-consult-btn:active {
+        transform: translateY(-1px);
+    }
+
+    .pd-consult-btn:focus-visible {
+        outline: 3px solid rgba(124, 77, 222, .45);
+        outline-offset: 3px;
+    }
+
+/* повідомлення після відправки */
+.pd-consult-ok {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 22px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .85);
+    box-shadow: inset 0 0 0 1px var(--pd-line);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--pd-ink);
+}
+
+.pd-consult-ok-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--pd-gradient);
+    font-weight: 800;
+    color: #22174b;
+}
+
+/* --- Малий ноутбук / планшет --- */
+@media (max-width: 1100px) {
+    .pd-consult {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .pd-card {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 24px;
+        border-radius: 26px;
+    }
+
+    .pd-media {
+        min-height: 300px;
+        padding: 18px;
+    }
+
+        .pd-media img {
+            max-height: 420px;
+        }
+
+    .pd-consult {
+        padding: 22px;
+    }
+}
+
+/* --- Телефон --- */
+@media (max-width: 600px) {
+    .pd-page {
+        margin-top: 24px;
+    }
+
+    .pd-breadcrumb {
+        margin-left: 6px;
+    }
+
+    .pd-card {
+        padding: 18px;
+    }
+
+    .pd-spec {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+        .pd-spec dd {
+            text-align: left;
+        }
+
+    .pd-consult-form {
+        grid-template-columns: 1fr;
+    }
+
+    .pd-consult-btn {
+        width: 100%;
+    }
+
+    .pd-consult-title {
+        font-size: 21px;
+    }
+}
