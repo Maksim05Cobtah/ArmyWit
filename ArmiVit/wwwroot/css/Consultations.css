@@ -1,0 +1,343 @@
+﻿/* ===== Сторінка «Замовлені консультації» — додай у свій CSS (або підключи окремо) ===== */
+
+.cr-page {
+    --cr-accent: #7c4dde;
+    --cr-accent-light: #a78bfa;
+    --cr-ink: #3b1f7a;
+    --cr-text: #2b2540;
+    --cr-muted: #5f4d8f;
+    --cr-line: rgba(91, 47, 176, .14);
+    --cr-gradient: linear-gradient(135deg, #c8a5ff, #f3c9a6);
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 20px 56px;
+    color: var(--cr-text);
+}
+
+    .cr-page *,
+    .cr-page *::before,
+    .cr-page *::after {
+        box-sizing: border-box;
+    }
+
+/* --- Заголовок і вкладки --- */
+.cr-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.cr-title {
+    margin: 0 0 6px;
+    font-size: clamp(26px, 3.5vw, 36px);
+    font-weight: 800;
+    color: var(--cr-ink);
+}
+
+.cr-sub {
+    margin: 0;
+    color: var(--cr-muted);
+}
+
+.cr-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .55);
+    box-shadow: inset 0 0 0 1px var(--cr-line);
+}
+
+.cr-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    color: var(--cr-muted);
+    transition: background .2s ease, color .2s ease;
+}
+
+    .cr-tab span {
+        min-width: 24px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        text-align: center;
+        background: rgba(124, 77, 222, .12);
+        color: var(--cr-accent);
+    }
+
+    .cr-tab:hover {
+        color: var(--cr-accent);
+    }
+
+    .cr-tab.is-active {
+        background: var(--cr-gradient);
+        color: #22174b;
+        box-shadow: 0 6px 16px rgba(167, 139, 250, .35);
+    }
+
+        .cr-tab.is-active span {
+            background: rgba(255, 255, 255, .7);
+            color: #22174b;
+        }
+
+/* --- Таблиця --- */
+.cr-card {
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .78);
+    box-shadow: 0 20px 50px -24px rgba(91, 47, 176, .4), inset 0 0 0 1px rgba(255, 255, 255, .8);
+    overflow-x: auto;
+}
+
+.cr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+    .cr-table th {
+        padding: 16px 18px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--cr-muted);
+        border-bottom: 1px solid var(--cr-line);
+        white-space: nowrap;
+    }
+
+    .cr-table td {
+        padding: 16px 18px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--cr-line);
+    }
+
+    .cr-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .cr-table tbody tr:hover {
+        background: rgba(167, 139, 250, .08);
+    }
+
+    .cr-table tr.is-done td {
+        opacity: .7;
+    }
+
+        .cr-table tr.is-done td.cr-actions {
+            opacity: 1;
+        }
+
+.cr-th-actions {
+    text-align: right !important;
+}
+
+.cr-date {
+    white-space: nowrap;
+    color: var(--cr-muted);
+}
+
+.cr-phone {
+    font-weight: 700;
+    color: var(--cr-accent);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .cr-phone:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+.cr-product {
+    font-weight: 600;
+    color: var(--cr-ink);
+    text-decoration: none;
+}
+
+    .cr-product:hover {
+        color: var(--cr-accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+.cr-muted {
+    color: var(--cr-muted);
+}
+
+/* --- Статус --- */
+.cr-status {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+    .cr-status.is-new {
+        background: var(--cr-gradient);
+        color: #22174b;
+    }
+
+    .cr-status.is-done {
+        background: rgba(34, 160, 90, .14);
+        color: #17703f;
+    }
+
+/* --- Дії --- */
+.cr-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+    .cr-actions form {
+        margin: 0;
+    }
+
+.cr-btn {
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+    .cr-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .cr-btn:focus-visible {
+        outline: 3px solid rgba(124, 77, 222, .45);
+        outline-offset: 2px;
+    }
+
+.cr-btn-main {
+    background: rgba(124, 77, 222, .12);
+    color: var(--cr-accent);
+}
+
+    .cr-btn-main:hover {
+        background: var(--cr-accent);
+        color: #fff;
+    }
+
+.cr-btn-danger {
+    background: rgba(190, 40, 90, .1);
+    color: #a3204f;
+}
+
+    .cr-btn-danger:hover {
+        background: #a3204f;
+        color: #fff;
+    }
+
+/* --- Порожній стан --- */
+.cr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 56px 20px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .6);
+    box-shadow: inset 0 0 0 1px var(--cr-line);
+    color: var(--cr-muted);
+    font-weight: 600;
+    text-align: center;
+}
+
+    .cr-empty p {
+        margin: 0;
+    }
+
+.cr-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    font-size: 28px;
+    color: #fff;
+    background: linear-gradient(135deg, #a78bfa, #f3c9a6);
+}
+
+/* --- Телефон: рядки таблиці стають картками --- */
+@media (max-width: 860px) {
+    .cr-card {
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .cr-table,
+    .cr-table tbody,
+    .cr-table tr,
+    .cr-table td {
+        display: block;
+        width: 100%;
+    }
+
+        .cr-table thead {
+            display: none;
+        }
+
+        .cr-table tbody tr {
+            margin-bottom: 14px;
+            padding: 10px 18px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .8);
+            box-shadow: inset 0 0 0 1px var(--cr-line);
+        }
+
+        .cr-table td {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 10px 0;
+            text-align: right;
+        }
+
+            .cr-table td[data-label]::before {
+                content: attr(data-label);
+                flex: none;
+                font-size: 12px;
+                font-weight: 800;
+                letter-spacing: .08em;
+                text-transform: uppercase;
+                color: var(--cr-muted);
+                text-align: left;
+            }
+
+            .cr-table td.cr-actions {
+                justify-content: stretch;
+                border-bottom: 0;
+                padding-top: 14px;
+            }
+
+                .cr-table td.cr-actions form {
+                    flex: 1;
+                }
+
+                .cr-table td.cr-actions .cr-btn {
+                    width: 100%;
+                }
+}

@@ -18,6 +18,7 @@ namespace Data
         public DbSet<Service> Services { get; set; }
         public DbSet<Result> Results { get; set; }
         public DbSet<GetIn> GetIns { get; set; }
+        public DbSet<ConsultationRequest> ConsultationRequests { get; set; }
     }
 }
 
