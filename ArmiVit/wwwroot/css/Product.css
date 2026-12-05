@@ -635,3 +635,104 @@ button,
         flex-wrap: wrap;
     }
 }
+
+
+
+/* =========================================================
+   ФОРМА ПРОДУКТУ: кнопка «Вибрати файл» і чекбокс «Популярний»
+   ДОДАЙ В КІНЕЦЬ того CSS-файлу, де є .field / .glass-card.
+   HTML не змінюється.
+   ========================================================= */
+
+/* ---------- Кнопка «Вибрати файл» (як на сторінці «Про мене») ---------- */
+.field input[type="file"]::file-selector-button {
+    padding: 10px 18px;
+    margin-right: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #a882ff, #ffcfa8);
+    color: #2f1e66;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+    .field input[type="file"]::file-selector-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(130, 90, 255, .25);
+    }
+
+/* ---------- Чекбокс «Популярний» → перемикач ---------- */
+
+/* підпис ліворуч, перемикач праворуч в одному рядку */
+.field:has(> input[type="checkbox"]) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+    .field:has(> input[type="checkbox"]) > label {
+        margin: 0;
+        cursor: pointer;
+    }
+
+.field input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 56px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid rgba(155, 125, 255, .5);
+    box-shadow: inset 0 1px 3px rgba(120, 90, 200, .18);
+    cursor: pointer;
+    transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+    /* «кружечок» */
+    .field input[type="checkbox"]::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 3px 8px rgba(91, 47, 176, .3);
+        transition: transform .3s ease;
+    }
+
+    .field input[type="checkbox"]:checked {
+        background: linear-gradient(135deg, #a882ff, #ffcfa8);
+        border-color: transparent;
+        box-shadow: 0 8px 20px rgba(130, 90, 255, .3);
+    }
+
+        .field input[type="checkbox"]:checked::before {
+            transform: translateX(24px);
+        }
+
+    /* прибираємо збільшення/підскок, які загальні стилі .field input дають при наведенні */
+    .field input[type="checkbox"]:hover,
+    .field input[type="checkbox"]:focus {
+        transform: none;
+        border-color: rgba(130, 90, 255, .6);
+    }
+
+    .field input[type="checkbox"]:checked:hover,
+    .field input[type="checkbox"]:checked:focus {
+        border-color: transparent;
+    }
+
+    .field input[type="checkbox"]:focus-visible {
+        outline: 3px solid rgba(155, 125, 255, .5);
+        outline-offset: 3px;
+    }
