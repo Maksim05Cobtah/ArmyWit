@@ -18,6 +18,28 @@ namespace ArmiVit.Controllers
             _context = context;
         }
 
+        private void DeleteImage(string? imagePath)
+        {
+            if (string.IsNullOrEmpty(imagePath))
+                return;
+
+            string fileName = Path.GetFileName(imagePath);
+
+            string filePath = Path.Combine(
+                 Directory.GetCurrentDirectory(),
+                "uploads",
+                "header",
+                fileName
+            );
+
+            if (System.IO.File.Exists(filePath))
+            {
+                System.IO.File.Delete(filePath);
+                
+            }
+        }
+
+
         private async Task<string?> SaveImageAsync(
             IFormFile? file,
             string? oldPath,
@@ -58,6 +80,7 @@ namespace ArmiVit.Controllers
                         .ThenInclude(r => r.Results)
                     .Include(a => a.Services)
                         .ThenInclude(r => r.GetIns)
+                    .Include(a => a.Certificates)
                     .OrderByDescending(x => x.Id)
                     .FirstOrDefaultAsync();
 
@@ -68,7 +91,8 @@ namespace ArmiVit.Controllers
                         AboutMe = aboutPage.AboutMeText1,
                         Experience = aboutPage.ExperienceText1,
                         ImagePath = aboutPage.Images?.ImgPath,
-                        Services = aboutPage.Services?.Where(x => x.IsDeleted != true).ToList() ?? new List<Service>()
+                        Services = aboutPage.Services?.Where(x => x.IsDeleted != true).ToList() ?? new List<Service>(),
+                        Certeficates = aboutPage.Certificates
                     });
                 }
             }
@@ -110,6 +134,18 @@ namespace ArmiVit.Controllers
             return Ok();
         }
 
+        [HttpPost]
+
+        public IActionResult DeleteCerteficate (int id)
+        {
+            var cert = _context.Certificates.Where(x => x.Id == id).FirstOrDefault();
+            if (cert == null)
+                return NotFound();
+            DeleteImage(cert.ImageUrl);
+            _context.Certificates.Remove(cert);
+            _context.SaveChanges();
+            return Ok();
+        }
 
         [HttpPost]
         public async Task<IActionResult> SaveServices(List<Service> services)
@@ -163,6 +199,24 @@ namespace ArmiVit.Controllers
             return Ok();
         }
 
+        [HttpPost]
+
+        public async Task<IActionResult>  SaveSerteficate(List<IFormFile> Imgs)
+        {
+
+            int aboutPageId = await GetLastSaveId();
+
+            foreach (var img in Imgs)
+            {
+                var cert = new Certificate { };
+                cert.ImageUrl = await SaveImageAsync(img, "CerteficateImages", "CerteficateImages");
+                cert.AboutPageId = aboutPageId;
+                _context.Add(cert);
+            }
+            await _context.SaveChangesAsync();
+
+            return Ok();
+        }
 
         [HttpPost]
         public async Task<IActionResult> SaveInfo(AboutMeViewModel model)
@@ -221,6 +275,8 @@ namespace ArmiVit.Controllers
             }*/
 
             await SaveServices(model.Services);
+
+            await SaveSerteficate(model.Certeficate_Images);
 /*
             _context.Services.AddRange(services);*/
 

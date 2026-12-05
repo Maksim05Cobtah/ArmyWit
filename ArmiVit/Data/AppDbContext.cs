@@ -14,6 +14,7 @@ namespace Data
 
         public DbSet<Categories> Categories { get; set; }
         public DbSet<Images> Images { get; set; }
+        public DbSet<Certificate> Certificates { get; set; }
         public DbSet<AboutPage> AboutPages { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Result> Results { get; set; }
