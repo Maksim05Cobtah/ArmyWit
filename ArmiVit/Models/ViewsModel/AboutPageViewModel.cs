@@ -9,6 +9,8 @@ namespace ArmiVit.Models.ViewsModel
         public List<Service> Services { get; set; }
 
         public List<TrainingProgram> Programs { get; set; }
+
+        public List<Certificate> certificates{ get; set; }
     }
 }
 

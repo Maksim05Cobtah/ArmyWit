@@ -114,7 +114,8 @@ namespace ArmiVit.Controllers
             var aboutme = new AboutPageViewModel()
             {
                 About = about,
-                Services = privacy
+                Services = privacy,
+                certificates =_context.Certificates.ToList()
 
             };
 
