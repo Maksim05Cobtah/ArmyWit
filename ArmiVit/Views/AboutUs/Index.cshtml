@@ -115,7 +115,8 @@
                                     <input type="radio" class="service-type-radio"
                                         name="Services[${uit}].IsPgkOffers"
                                         data-type="Services[${uit}].IsPgkOffers" 
-                                        
+                                            value = "${service.isPgkOffers}"
+
                                          ${service.isPgkOffers ? "checked" : ""}
                                         >
                                     PGK Offers
@@ -125,7 +126,7 @@
                                     <input type="radio" class="service-type-radio"
                                         name="Services[${uit}].IsService"
                                         data-type="Services[${uit}].IsService"
-                               
+                                                 value = "${service.isService}"
 
                                         ${service.isService ? "checked" : ""}>
                                     Service
@@ -135,9 +136,9 @@
                                     <input type="radio" class="service-type-radio"
                                         name="Services[${uit}].IsAccompaniment"
                                         data-type="Services[${uit}].IsAccompaniment"
-                                                                            
+                                                 value = "${service.isAccompaniment}"
 
-                                       ${service.isAccompaniment ? "checked" : ""} >
+                                                                           ${service.isAccompaniment ? "checked" : ""} >
                                     Accompaniment
                                 </label>
 
