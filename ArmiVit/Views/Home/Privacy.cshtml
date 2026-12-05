@@ -74,54 +74,62 @@
     </div>
 </section>
 <section class="posluhuSection">
+
     <h2 class="posluhuH2">ПОСЛУГИ</h2>
     <hr class="hr">
-  @foreach (var privac in Model.Services)
-{
-    <div class="bigDiv">
-        <h2 class="name">@privac.Name</h2>
-        <div class="mainDiv">
-            <div class="textDiv">
-                <p>(визначаємо початковий стан організму, скерування на аналізи, рекомендації по харчуванню)</p>
 
+    <div class="servicesGrid">
+
+        @foreach (var privac in Model.Services)
+        {
+            <div class="bigDiv">
+
+                <h2 class="name">@privac.Name</h2>
+
+                <div class="mainDiv">
+
+                    <div class="textDiv">
+                        <p>
+                            (визначаємо початковий стан організму,
+                            скерування на аналізи, рекомендації по харчуванню)
+                        </p>
+                    </div>
+
+                    <div class="timeDiv">
+                        <p>@privac.Time</p>
+                    </div>
+
+                </div>
+
+                <div class="posluhuBackground">
+                    <h2 class="mainH2">ТИ ОТРИМАЄШ:</h2>
+                </div>
+
+                <ul class="mainList">
+                    @foreach (var result in privac.GetIns)
+                    {
+                        <li>@result.Texts</li>
+                    }
+                </ul>
+
+                <div class="posluhuBackground">
+                    <h2 class="mainH2">РЕЗУЛЬТАТ:</h2>
+                </div>
+
+                <ul class="mainList2">
+                    @foreach (var servis in privac.Results)
+                    {
+                        <li>@servis.Texts</li>
+                    }
+                </ul>
+
+                <div class="priceDiv">
+                    <p>Ціна: @privac.Price грн</p>
+                </div>
 
             </div>
-            <div class="timeDiv">
-            <p>@privac.Time</p>
-        </div>
-        </div>
-        
-        
-        
-        <div class="posluhuBackground">
-            <h2 class="mainH2">ТИ ОТРИМАЄШ:</h2>
-        </div>
-        
-        <ul class="mainList">
-            @foreach (var result in privac.GetIns)
-            {
-                <li>
-                    <p>@result.Texts</p>
-                </li>
-            }
-        </ul>
-        <div class="posluhuBackground">
-            <h2 class="mainH2">РЕЗУЛЬТАТ:</h2>
-        </div>
-        <ul class="mainList2">
-            @foreach (var servis in privac.Results)
-            {
-                <li>
-                    <p>@servis.Texts</p>
-                </li>
-            }
-        </ul>
-        
-        <div class="priceDiv">
-            <p>Ціна:@privac.Price грн</p>
-        </div>
-    </div>
-}
+        }
 
+    </div>
 
 </section>
