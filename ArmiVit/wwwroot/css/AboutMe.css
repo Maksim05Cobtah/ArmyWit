@@ -288,6 +288,350 @@
         font-size: 1rem;
     }
 }
+
+/* ОСНОВНА СЕКЦІЯ */
+
+.sup rovidSection {
+    width: 100%;
+}
+
+/* ОСНОВНА СЕКЦІЯ */
+
+
+/* ОСНОВНА СЕКЦІЯ */
+
+.suprovidSection {
+    width: 100%;
+    background: #F5F3EF;
+    border-radius: 0;
+    margin-top: 25px;
+    padding: 30px 25px;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    color: #171717;
+    box-sizing: border-box;
+    border-radius: 15px;
+}
+
+/* ЗАГОЛОВОК */
+
+.suprovidTitle {
+    text-align: center;
+    font-size: 3.4rem;
+    font-weight: 800;
+    color: #C2BDDF;
+    margin-bottom: 25px;
+}
+
+/* ГОРИЗОНТАЛЬНА ЛІНІЯ */
+
+.suprovidHr {
+    width: 100%;
+    height: 5px !important;
+    background: #C2BDDF;
+    border: none;
+    opacity: 1;
+    margin: 0 0 20px;
+}
+
+/* СІТКА */
+
+.suprovidGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+}
+
+/* КАРТКА */
+
+.suprovidCard {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #F5F3EF;
+    position: relative;
+    border-right: 3px solid #C2BDDF;
+}
+
+    .suprovidCard:nth-child(2n) {
+        border-right: none;
+    }
+
+/* ТРИВАЛІСТЬ */
+
+.suprovidDays {
+    width: 100%;
+    text-align: center;
+    background: #F7F5EA;
+    padding: 10px;
+}
+
+    .suprovidDays p {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #C2BDDF;
+        margin: 0;
+    }
+
+/* ВНУТРІШНІЙ КОНТЕНТ */
+
+.suprovidContent {
+    padding: 25px 30px 10px;
+    flex: 1;
+}
+
+/* У ПРОГРАМІ */
+
+.suprovidProgram {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+    .suprovidProgram h3 {
+        border: 1px solid #171717;
+        border-radius: 50px;
+        padding: 10px 15px;
+        font-size: 1.3rem;
+        font-weight: 400;
+        color: #171717;
+        margin: 0;
+    }
+
+/* СПИСОК ПРОГРАМИ */
+
+.suprovidList {
+    padding-left: 20px;
+    margin-bottom: 25px;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: #171717;
+}
+
+    .suprovidList li {
+        margin-bottom: 3px;
+    }
+
+/* РЕЗУЛЬТАТ */
+
+.suprovidResultTitle {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #171717;
+    margin-bottom: 15px;
+}
+
+/* СПИСОК РЕЗУЛЬТАТІВ */
+
+.suprovidResults {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #171717;
+}
+
+    .suprovidResults li {
+        position: relative;
+        padding-left: 25px;
+        margin-bottom: 5px;
+    }
+
+        .suprovidResults li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #343434;
+        }
+
+/* ЦІНА */
+
+.suprovidPrice {
+    width: 100%;
+    background: #C2BDDF;
+    text-align: center;
+    margin-top: auto;
+    padding: 5px;
+}
+
+    .suprovidPrice p {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #171717;
+        margin: 0;
+    }
+
+/* ПЛАНШЕТ */
+
+@media (max-width: 800px) {
+
+    .suprovidContent {
+        padding: 20px 18px 10px;
+    }
+
+    .suprovidTitle {
+        font-size: 2.7rem;
+    }
+
+    .suprovidList,
+    .suprovidResults {
+        font-size: 1rem;
+    }
+}
+
+/* ТЕЛЕФОН */
+
+@media (max-width: 550px) {
+
+    .suprovidSection {
+        padding: 20px 12px;
+    }
+
+    .suprovidGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .suprovidCard {
+        border-right: none;
+        border-bottom: 3px solid #C2BDDF;
+    }
+
+        .suprovidCard:last-child {
+            border-bottom: none;
+        }
+
+    .suprovidTitle {
+        font-size: 2.3rem;
+    }
+
+    .suprovidContent {
+        padding: 20px 22px;
+    }
+}
+
+.packageOffersSection {
+    margin-top: 2vh;
+    padding: 30px;
+    background: #f8f5c9;
+    border-radius: 15px;
+}
+
+.packageOffersHeading {
+    text-align: center;
+    font-size: 3.4rem;
+    font-weight: 800;
+    color: #C2BDDF;
+    margin-bottom: 25px
+}
+
+.packageOffersDivider {
+    width: 100%;
+    border: 0;
+    height: 5px !important;
+    background: #bdb7e2;
+    border-radius: 10px;
+    opacity: 1;
+    margin-bottom: 35px;
+}
+
+.packageOffersGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.packageOfferCard {
+    padding: 25px 20px;
+    border: 1px solid #c5bce9;
+    border-radius: 20px;
+    background: #fffed1;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+.packageOfferName {
+    text-align: center;
+    font-size: 27px;
+    color: #222;
+    margin-bottom: 30px;
+}
+
+.packageOfferBackground {
+    background: #c2bae4;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.packageOfferSubtitle {
+    text-align: center;
+    font-size: 23px;
+    margin: 0;
+    color: #111;
+}
+
+.packageOfferList,
+.packageOfferResults {
+    padding-left: 25px;
+    margin-bottom: 25px;
+    color: #222;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+    .packageOfferList li::marker {
+        color: black;
+    }
+
+.packageOfferResults {
+    list-style: none;
+    padding-left: 0;
+}
+
+    .packageOfferResults li {
+        position: relative;
+        padding-left: 28px;
+        margin-bottom: 5px;
+    }
+
+        .packageOfferResults li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: black;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+.packageOfferPrice {
+    text-align: center;
+    margin-top: auto;
+    padding-top: 15px;
+}
+
+    .packageOfferPrice p {
+        font-size: 28px;
+        font-weight: bold;
+        color: black;
+        margin: 0;
+    }
+
+@media (max-width: 900px) {
+    .packageOffersGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .packageOffersGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Контейнер із послугами (скидає успадкований line-height від кнопки) */
 .about-form #specificationsContainer {
     display: grid;

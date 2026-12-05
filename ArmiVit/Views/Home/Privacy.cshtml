@@ -82,6 +82,7 @@
 
         @foreach (var privac in Model.Services)
         {
+            @if(privac.IsService==true){
             <div class="bigDiv">
 
                 <h2 class="name">@privac.Name</h2>
@@ -96,7 +97,7 @@
                     </div>
 
                     <div class="timeDiv">
-                        <p>@privac.Time</p>
+                        <p>@privac.Time хв</p>
                     </div>
 
                 </div>
@@ -128,6 +129,109 @@
                 </div>
 
             </div>
+            }
+        }
+
+    </div>
+
+</section>
+<section class="suprovidSection">
+
+    <h2 class="suprovidTitle">СУПРОВІД</h2>
+
+    <hr class="suprovidHr" />
+
+    <div class="suprovidGrid">
+
+        @foreach (var privac in Model.Services)
+        {
+            @if (privac.IsAccompaniment == true) {
+            <div class="suprovidCard">
+
+                <div class="suprovidDays">
+                    <p>@privac.Time днів</p>
+                </div>
+
+                <div class="suprovidContent">
+
+                    <div class="suprovidProgram">
+                        <h3>У ПРОГРАМІ:</h3>
+                    </div>
+
+                    <ul class="suprovidList">
+                        @foreach (var result in privac.GetIns)
+                        {
+                            <li>@result.Texts</li>
+                        }
+                    </ul>
+
+                    <h3 class="suprovidResultTitle">Результат:</h3>
+
+                    <ul class="suprovidResults">
+                        @foreach (var servis in privac.Results)
+                        {
+                            <li>@servis.Texts</li>
+                        }
+                    </ul>
+
+                </div>
+
+                <div class="suprovidPrice">
+                    <p>@privac.Price ГРН</p>
+                </div>
+
+            </div>
+            }
+        }
+
+    </div>
+
+</section>
+<section class="packageOffersSection">
+
+    <h2 class="packageOffersHeading">ПАКЕТНІ ПРОПОЗИЦІЇ</h2>
+    <hr class="packageOffersDivider">
+
+    <div class="packageOffersGrid">
+
+        @foreach (var package in Model.Services)
+        {
+            @if (package.IsPgkOffers == true)
+            {
+                <div class="packageOfferCard">
+
+                    <h2 class="packageOfferName">
+                        @package.Name
+                    </h2>
+
+                    <div class="packageOfferBackground">
+                        <h2 class="packageOfferSubtitle">ВКЛЮЧАЄ:</h2>
+                    </div>
+
+                    <ul class="packageOfferList">
+                        @foreach (var item in package.GetIns)
+                        {
+                            <li>@item.Texts</li>
+                        }
+                    </ul>
+
+                    <div class="packageOfferBackground">
+                        <h2 class="packageOfferSubtitle">РЕЗУЛЬТАТ:</h2>
+                    </div>
+
+                    <ul class="packageOfferResults">
+                        @foreach (var result in package.Results)
+                        {
+                            <li>@result.Texts</li>
+                        }
+                    </ul>
+
+                    <div class="packageOfferPrice">
+                        <p>@package.Price ГРН</p>
+                    </div>
+
+                </div>
+            }
         }
 
     </div>
