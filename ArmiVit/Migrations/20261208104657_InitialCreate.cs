@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ArmiVit.Migrations
 {
     /// <inheritdoc />
-    public partial class INIT_DB : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -79,13 +79,34 @@ namespace ArmiVit.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Certificates",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AboutPageId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Certificates", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Certificates_AboutPages_AboutPageId",
+                        column: x => x.AboutPageId,
+                        principalTable: "AboutPages",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Images",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    ImgPath = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    AboutPageId = table.Column<int>(type: "int", nullable: false)
+                    ImgPath = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AboutPageId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -94,8 +115,7 @@ namespace ArmiVit.Migrations
                         name: "FK_Images_AboutPages_AboutPageId",
                         column: x => x.AboutPageId,
                         principalTable: "AboutPages",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -104,9 +124,14 @@ namespace ArmiVit.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     AboutPageId = table.Column<int>(type: "int", nullable: false),
                     Price = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                    Time = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    IsAccompaniment = table.Column<bool>(type: "bit", nullable: true),
+                    IsPgkOffers = table.Column<bool>(type: "bit", nullable: true),
+                    IsService = table.Column<bool>(type: "bit", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -257,7 +282,7 @@ namespace ArmiVit.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Texts = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Texts = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ServiceId = table.Column<int>(type: "int", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
@@ -279,7 +304,7 @@ namespace ArmiVit.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ServiceId = table.Column<int>(type: "int", nullable: false),
-                    Texts = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Texts = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
@@ -291,6 +316,30 @@ namespace ArmiVit.Migrations
                         principalTable: "Services",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ConsultationRequests",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CustomerName = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: false),
+                    Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    ProductId = table.Column<int>(type: "int", nullable: true),
+                    ProductName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsProcessed = table.Column<bool>(type: "bit", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConsultationRequests", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConsultationRequests_Products_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Products",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateIndex(
@@ -333,6 +382,16 @@ namespace ArmiVit.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Certificates_AboutPageId",
+                table: "Certificates",
+                column: "AboutPageId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ConsultationRequests_ProductId",
+                table: "ConsultationRequests",
+                column: "ProductId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_GetIns_ServiceId",
                 table: "GetIns",
                 column: "ServiceId");
@@ -341,7 +400,8 @@ namespace ArmiVit.Migrations
                 name: "IX_Images_AboutPageId",
                 table: "Images",
                 column: "AboutPageId",
-                unique: true);
+                unique: true,
+                filter: "[AboutPageId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_CategoryId",
@@ -378,13 +438,16 @@ namespace ArmiVit.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "Certificates");
+
+            migrationBuilder.DropTable(
+                name: "ConsultationRequests");
+
+            migrationBuilder.DropTable(
                 name: "GetIns");
 
             migrationBuilder.DropTable(
                 name: "Images");
-
-            migrationBuilder.DropTable(
-                name: "Products");
 
             migrationBuilder.DropTable(
                 name: "Results");
@@ -396,10 +459,13 @@ namespace ArmiVit.Migrations
                 name: "AspNetUsers");
 
             migrationBuilder.DropTable(
-                name: "Categories");
+                name: "Products");
 
             migrationBuilder.DropTable(
                 name: "Services");
+
+            migrationBuilder.DropTable(
+                name: "Categories");
 
             migrationBuilder.DropTable(
                 name: "AboutPages");
