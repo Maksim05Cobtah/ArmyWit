@@ -73,6 +73,35 @@
 
     </div>
 </section>
+
+
+<section class="certificatesSection">
+
+    <div class="certificatesHeader">
+        <h2 class="certificatesTitle">СЕРТИФІКАТИ</h2>
+    </div>
+
+    <div class="certificatesGrid">
+
+        @foreach (var certificate in Model.certificates)
+        {
+            <div class="certificatesCard">
+                    <img src="@certificate.ImageUrl"
+                         alt="Сертифікат"
+                         class="certificatesImage">
+            </div>
+        }
+
+    </div>
+
+    <div class="certificatesFooter">
+        <p>
+            Я НЕ БУДУ: СТАВИТИ ДІАГНОЗИ, ПРИЗНАЧАТИ
+            ЛІКИ ЧИ ЛІКУВАЛЬНІ ПРОЦЕДУРИ
+        </p>
+    </div>
+
+</section>
 <section class="posluhuSection">
 
     <h2 class="posluhuH2">ПОСЛУГИ</h2>

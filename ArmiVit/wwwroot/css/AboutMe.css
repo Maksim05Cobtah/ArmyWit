@@ -632,6 +632,133 @@
     }
 }
 
+.certificatesSection {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 30px;
+    background: #f8f5c9;
+    border-radius: 15px;
+    margin-top: 2vh;
+}
+
+/* Заголовок */
+
+.certificatesHeader {
+    background: #bdb6dc;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.certificatesTitle {
+    position: relative;
+    font-size: 35px;
+    font-weight: bold;
+    color: black;
+    text-align: center;
+    margin: 0;
+    z-index: 1;
+}
+
+    .certificatesTitle::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 75px;
+        border: 1px solid white;
+        border-radius: 50%;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: -1;
+    }
+
+/* Сітка сертифікатів */
+
+.certificatesGrid {
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 0 35px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.certificatesCard {
+    background: white;
+    padding: 3px;
+    border: 1px solid #c7c7a8;
+    border-radius: 5px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    height: 280px;
+    box-sizing: border-box;
+}
+
+    .certificatesCard a {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+.certificatesImage {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Нижній текст */
+
+.certificatesFooter {
+    background: #bdb6dc;
+    padding: 18px 20px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+    .certificatesFooter p {
+        color: black;
+        font-size: 20px;
+        font-weight: bold;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+/* Адаптація */
+
+@media (max-width: 900px) {
+    .certificatesGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .certificatesSection {
+        padding: 20px;
+    }
+
+    .certificatesGrid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .certificatesCard {
+        height: 200px;
+    }
+
+    .certificatesTitle {
+        font-size: 26px;
+    }
+
+    .certificatesFooter p {
+        font-size: 15px;
+    }
+}
+
 /* Контейнер із послугами (скидає успадкований line-height від кнопки) */
 .about-form #specificationsContainer {
     display: grid;
@@ -1746,4 +1873,663 @@ section {
     .popular-header .section-title {
         font-size: 24px;
     }
+}
+
+
+/* =========================================================
+   RADIO → ПЕРЕМИКАЧ У СТИЛІ CHECKBOX
+   ========================================================= */
+
+.about-form input[type="radio"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 56px !important;
+    min-width: 56px;
+    height: 32px !important;
+    padding: 0 !important;
+    margin: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid rgba(155, 125, 255, .5);
+    box-shadow: inset 0 1px 3px rgba(120, 90, 200, .18);
+    cursor: pointer;
+    transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+    /* Білий кружечок */
+    .about-form input[type="radio"]::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 3px 8px rgba(91, 47, 176, .3);
+        transition: transform .3s ease;
+    }
+
+    /* Активний перемикач */
+    .about-form input[type="radio"]:checked {
+        background: linear-gradient(135deg, #a882ff, #ffcfa8);
+        border-color: transparent;
+        box-shadow: 0 8px 20px rgba(130, 90, 255, .3);
+    }
+
+        /* Переміщення кружечка */
+        .about-form input[type="radio"]:checked::before {
+            transform: translateX(24px);
+        }
+
+    /* Hover та Focus */
+    .about-form input[type="radio"]:hover,
+    .about-form input[type="radio"]:focus {
+        transform: none;
+        border-color: rgba(130, 90, 255, .6);
+    }
+
+    .about-form input[type="radio"]:checked:hover,
+    .about-form input[type="radio"]:checked:focus {
+        border-color: transparent;
+    }
+
+    /* Обведення при навігації клавіатурою */
+    .about-form input[type="radio"]:focus-visible {
+        outline: 3px solid rgba(155, 125, 255, .5);
+        outline-offset: 3px;
+    }
+
+/* ================= NATURAL GREEN THEME ================= */
+
+:root {
+    --green-dark: #5e8552;
+    --green-main: #628a55;
+    --green-light: #97bf79;
+    --green-mid: #8db472;
+    --green-muted: #709167;
+    --green-soft: #9eb496;
+    --green-pale: #cbd9c1;
+    --cream: #f4f3f1;
+    --green-text: #3e5836;
+}
+
+/* ================= ФОРМА ТА ПОСЛУГИ ================= */
+
+.about-form h2 {
+    color: #5e8552;
+}
+
+.about-form > div:has(> #addSpecification) {
+    color: #628a55;
+}
+
+    .about-form > div:has(> #addSpecification)::before {
+        border-color: rgba(98, 138, 85, .7);
+        background: rgba(203, 217, 193, .25);
+    }
+
+.about-form > div:has(> #addSpecification:hover)::before {
+    background: linear-gradient(135deg, #628a55, #97bf79);
+    border-color: transparent;
+    box-shadow: 0 14px 35px rgba(94, 133, 82, .3);
+}
+
+.about-form > div:has(> #addSpecification:focus-visible)::before {
+    outline-color: rgba(98, 138, 85, .5);
+}
+
+.posluhuSection {
+    background-color: #f4f3f1;
+    color: #3e5836;
+}
+
+.posluhuH2 {
+    color: #628a55;
+}
+
+.hr {
+    background: #8db472;
+}
+
+.bigDiv {
+    background: #fff;
+    border-color: #cbd9c1;
+    box-shadow: 0 5px 18px rgba(94, 133, 82, .1);
+}
+
+    .bigDiv:hover {
+        box-shadow: 0 10px 25px rgba(94, 133, 82, .18);
+    }
+
+.name {
+    color: #456b3c;
+}
+
+.timeDiv p {
+    background-color: #cbd9c1;
+    color: #3e5836;
+}
+
+.posluhuBackground {
+    background: #cbd9c1;
+}
+
+.mainH2 {
+    color: #456b3c;
+}
+
+.priceDiv p {
+    background: #628a55;
+    color: #fff;
+}
+
+/* ================= СУПРОВІД ================= */
+
+.suprovidSection {
+    background: #f4f3f1;
+    color: #3e5836;
+}
+
+.suprovidTitle {
+    color: #628a55;
+}
+
+.suprovidHr {
+    background: #8db472;
+}
+
+.suprovidCard {
+    background: #f4f3f1;
+    border-color: #8db472;
+}
+
+.suprovidDays {
+    background: #cbd9c1;
+}
+
+    .suprovidDays p {
+        color: #5e8552;
+    }
+
+.suprovidProgram h3 {
+    border-color: #709167;
+    color: #456b3c;
+}
+
+.suprovidList,
+.suprovidResults,
+.suprovidResultTitle {
+    color: #3e5836;
+}
+
+    .suprovidResults li::before {
+        color: #628a55;
+    }
+
+.suprovidPrice {
+    background: #628a55;
+}
+
+    .suprovidPrice p {
+        color: #fff;
+    }
+
+/* ================= ПАКЕТИ ================= */
+
+.packageOffersSection {
+    background: #f4f3f1;
+}
+
+.packageOffersHeading {
+    color: #628a55;
+}
+
+.packageOffersDivider {
+    background: #8db472;
+}
+
+.packageOfferCard {
+    background: #fff;
+    border-color: #cbd9c1;
+    box-shadow: 0 4px 10px rgba(94, 133, 82, .1);
+}
+
+.packageOfferName {
+    color: #456b3c;
+}
+
+.packageOfferBackground {
+    background: #cbd9c1;
+}
+
+.packageOfferSubtitle {
+    color: #3e5836;
+}
+
+.packageOfferList,
+.packageOfferResults {
+    color: #3e5836;
+}
+
+    .packageOfferList li::marker,
+    .packageOfferResults li::before {
+        color: #628a55;
+    }
+
+.packageOfferPrice p {
+    color: #5e8552;
+}
+
+/* ================= СЕРТИФІКАТИ ================= */
+
+.certificatesSection {
+    background: #f4f3f1;
+}
+
+.certificatesHeader,
+.certificatesFooter {
+    background: #cbd9c1;
+}
+
+.certificatesTitle {
+    color: #3e5836;
+}
+
+    .certificatesTitle::before {
+        border-color: #628a55;
+    }
+
+.certificatesCard {
+    background: #fff;
+    border-color: #9eb496;
+}
+
+.certificatesFooter p {
+    color: #3e5836;
+}
+
+/* ================= ДИНАМІЧНІ ПОСЛУГИ ================= */
+
+.about-form .product-section {
+    background: linear-gradient( 135deg, rgba(203, 217, 193, .45), rgba(255, 255, 255, .35) );
+    border-color: rgba(112, 145, 103, .35);
+    box-shadow: 0 14px 40px rgba(94, 133, 82, .12);
+}
+
+    .about-form .product-section h3 {
+        color: #456b3c;
+    }
+
+    .about-form .product-section input {
+        background: rgba(255, 255, 255, .65);
+        border-color: rgba(112, 145, 103, .3);
+        color: #3e5836;
+        box-shadow: inset 0 1px 1px rgba(255,255,255,.15), 0 6px 18px rgba(94,133,82,.08);
+    }
+
+        .about-form .product-section input::placeholder {
+            color: rgba(62, 88, 54, .55);
+        }
+
+        .about-form .product-section input:focus {
+            background: rgba(255,255,255,.85);
+            border-color: #628a55;
+            box-shadow: 0 0 0 4px rgba(98,138,85,.15), 0 14px 35px rgba(94,133,82,.15);
+        }
+
+.about-form .product-field label {
+    color: #456b3c;
+}
+
+.about-form .product-field p {
+    background: rgba(203, 217, 193, .4);
+    border-color: rgba(112, 145, 103, .3);
+    color: #3e5836;
+}
+
+.about-form .add-propiries-GetIns,
+.about-form .add-propiries-Results {
+    border-color: rgba(98, 138, 85, .65);
+    background: rgba(203, 217, 193, .25);
+    color: #628a55;
+}
+
+    .about-form .add-propiries-GetIns:hover,
+    .about-form .add-propiries-Results:hover {
+        background: linear-gradient(135deg, #628a55, #97bf79);
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(94,133,82,.25);
+    }
+
+    .about-form .add-propiries-GetIns:focus-visible,
+    .about-form .add-propiries-Results:focus-visible,
+    .about-form .delete-specification:focus-visible {
+        outline-color: rgba(98,138,85,.5);
+    }
+
+.about-form .delete-specification {
+    border-color: rgba(94,133,82,.25);
+    background: rgba(255,255,255,.65);
+    color: #628a55;
+}
+
+    .about-form .delete-specification:hover {
+        background: #628a55;
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(94,133,82,.3);
+    }
+
+/* ================= СТОРІНКА ПРО МЕНЕ ================= */
+
+.about-page {
+    background-image: linear-gradient( rgba(203, 217, 193, .35), rgba(151, 191, 121, .2) ), url(/images/images.jpg);
+}
+
+.section-title {
+    background: #cbd9c1;
+    color: #3e5836;
+}
+
+.section-about .container,
+.section-experience .container {
+    background: rgba(255,255,255,.95);
+    box-shadow: 0 18px 45px rgba(94,133,82,.12);
+}
+
+.about-text p,
+.section-experience p {
+    color: #5e7158;
+}
+
+.quote-box {
+    background: #cbd9c1;
+    color: #3e5836;
+    box-shadow: 0 14px 35px rgba(94,133,82,.15);
+}
+
+    .quote-box p {
+        color: #3e5836;
+    }
+
+/* ================= БЛОК ПОСЛУГИ ================= */
+
+.services-section {
+    background-color: #f4f3f1;
+    box-shadow: 0 4px 10px rgba(94,133,82,.08);
+}
+
+.services-title {
+    color: #628a55;
+}
+
+    .services-title::after {
+        background-color: #8db472;
+    }
+
+.service-name {
+    color: #628a55;
+    background-color: #fff;
+    border-color: #628a55;
+}
+
+.service-time,
+.service-price {
+    background-color: #628a55;
+    color: #fff;
+}
+
+.service-description {
+    color: #5e7158;
+}
+
+.receive-box,
+.result-box {
+    background-color: #e8efe3;
+}
+
+.receive-title,
+.result-title {
+    color: #628a55;
+}
+
+.receive-box li,
+.result-box li {
+    color: #3e5836;
+}
+
+/* ================= ПРОГРАМИ ================= */
+
+.program-title {
+    color: #456b3c;
+}
+
+.program-card {
+    background-color: #fff;
+    color: #3e5836;
+    box-shadow: 0 0 0 1px #cbd9c1;
+}
+
+    .program-card:hover {
+        box-shadow: 0 10px 20px rgba(94,133,82,.15);
+    }
+
+    .program-card h2 {
+        color: #628a55;
+    }
+
+.program-content p,
+.program-content li {
+    color: #3e5836;
+}
+
+.price {
+    color: #628a55;
+}
+
+/* ================= ГОЛОВНА ФОРМА ================= */
+
+.about-form {
+    background: linear-gradient( 135deg, rgba(203,217,193,.45), rgba(255,255,255,.25), rgba(158,180,150,.25) );
+    border-color: rgba(255,255,255,.65);
+    box-shadow: 0 25px 80px rgba(94,133,82,.2), inset 0 0 30px rgba(255,255,255,.2);
+}
+
+    .about-form label {
+        color: #456b3c;
+    }
+
+    .about-form input[type="text"],
+    .about-form textarea {
+        background: rgba(255,255,255,.55);
+        border-color: rgba(112,145,103,.3);
+        color: #3e5836;
+        box-shadow: inset 0 1px 1px rgba(255,255,255,.15), 0 6px 18px rgba(94,133,82,.08);
+    }
+
+        .about-form input::placeholder,
+        .about-form textarea::placeholder {
+            color: rgba(62,88,54,.55);
+        }
+
+        .about-form input[type="text"]:focus,
+        .about-form textarea:focus {
+            background: rgba(255,255,255,.75);
+            border-color: #628a55;
+            box-shadow: 0 0 0 4px rgba(98,138,85,.15), 0 14px 35px rgba(94,133,82,.18);
+        }
+
+    .about-form input[type="file"] {
+        background: rgba(255,255,255,.55);
+        border-color: rgba(112,145,103,.3);
+        color: #456b3c;
+    }
+
+        .about-form input[type="file"]:hover {
+            background: rgba(255,255,255,.75);
+            border-color: #628a55;
+        }
+
+        .about-form input[type="file"]::file-selector-button {
+            background: linear-gradient(135deg, #628a55, #97bf79);
+            color: #fff;
+        }
+
+    .about-form button[type="submit"] {
+        background: linear-gradient(135deg, #628a55, #97bf79);
+        color: #fff;
+        box-shadow: 0 14px 35px rgba(94,133,82,.25);
+    }
+
+        .about-form button[type="submit"]:hover {
+            box-shadow: 0 20px 50px rgba(94,133,82,.35);
+        }
+
+/* ================= БЛОК AB ================= */
+
+.ab {
+    --ab-bg: #f4f3f1;
+    --ab-lav: #cbd9c1;
+    --ab-ink: #3e5836;
+    --ab-title-ink: #456b3c;
+}
+
+.ab-sheet {
+    background: var(--ab-bg);
+    color: var(--ab-ink);
+    box-shadow: 0 18px 45px rgba(94,133,82,.18);
+}
+
+.ab-bar {
+    background: #cbd9c1;
+}
+
+.ab-title {
+    color: #456b3c;
+}
+
+.ab-bubble {
+    background: #fff;
+    color: #3e5836;
+}
+
+    .ab-bubble::after {
+        background: #fff;
+    }
+
+.ab-bubble__time {
+    color: #709167;
+}
+
+/* ================= ОБКЛАДИНКА CV ================= */
+
+.cv {
+    --cv-cream: #f4f3f1;
+    --cv-lav: #628a55;
+}
+
+.cv__card {
+    background: #f4f3f1;
+    box-shadow: 0 18px 45px rgba(94,133,82,.18);
+}
+
+.cv__panel {
+    background-color: rgba(203,217,193,.55);
+}
+
+.cv__role {
+    color: #628a55;
+}
+
+/* ================= ПОПУЛЯРНІ ТОВАРИ ================= */
+
+.popular-section {
+    background: linear-gradient( 135deg, #f4f3f1 0%, #e8efe3 50%, #cbd9c1 100% );
+    border-color: rgba(255,255,255,.85);
+    box-shadow: 0 12px 35px rgba(94,133,82,.12);
+}
+
+.popular-label {
+    background: #cbd9c1;
+    color: #5e8552;
+}
+
+.popular-header .section-title {
+    color: #456b3c;
+}
+
+.popular-header p {
+    color: #709167;
+}
+
+.popular-section .product-card {
+    background: #fff;
+    box-shadow: 0 7px 20px rgba(94,133,82,.1);
+}
+
+    .popular-section .product-card:hover {
+        box-shadow: 0 14px 28px rgba(94,133,82,.18);
+    }
+
+.popular-section .img-placeholder {
+    background: #f4f3f1;
+}
+
+.popular-section .product-card h3 {
+    color: #3e5836;
+}
+
+.popular-section .product-card p {
+    color: #709167;
+}
+
+.popular-section .price {
+    color: #628a55;
+}
+
+/* ================= ПЕРЕМИКАЧ RADIO ================= */
+
+.about-form input[type="radio"] {
+    background: rgba(203,217,193,.5);
+    border-color: rgba(98,138,85,.5);
+    box-shadow: inset 0 1px 3px rgba(94,133,82,.18);
+}
+
+    .about-form input[type="radio"]::before {
+        background: #fff;
+        box-shadow: 0 3px 8px rgba(94,133,82,.3);
+    }
+
+    .about-form input[type="radio"]:checked {
+        background: linear-gradient(135deg, #628a55, #97bf79);
+        border-color: transparent;
+        box-shadow: 0 8px 20px rgba(94,133,82,.3);
+    }
+
+    .about-form input[type="radio"]:hover,
+    .about-form input[type="radio"]:focus {
+        border-color: rgba(98,138,85,.6);
+    }
+
+    .about-form input[type="radio"]:focus-visible {
+        outline-color: rgba(98,138,85,.5);
+    }
+
+/* ================= ЗАГАЛЬНІ КОЛЬОРИ ================= */
+
+.about-main-title {
+    background-color: rgba(203,217,193,.35);
+}
+
+.mainH1,
+.mainH2 {
+    color: #456b3c;
+}
+
+.about-main-text,
+.about-experience-text {
+    color: #3e5836;
 }
