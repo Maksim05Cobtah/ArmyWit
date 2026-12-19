@@ -34,7 +34,7 @@
                         </div>
 
                         <div class="brand-text">
-                            <h3>ArmiVit</h3>
+                            <h3>ArmyVit</h3>
                             <span>Здоров'я кожного дня</span>
                         </div>
 
@@ -109,7 +109,38 @@
             </nav>
         </header>
 
-    <main class="content container pb-3">
+	
+	
+	<div class="fixed-cart" id= "open-cart">
+		🛒
+		<span id="cart-count">0</span>
+	</div>
+
+
+
+	<div class="cart-overlay" id="cart-overlay">
+		<div class="cart-window">
+
+			<div class="cart-header">
+				<h2>Мій кошик</h2>
+				<button id="close-cart" class="close-cart">✕</button>
+			</div>
+
+			<div id="cart-items"></div>
+
+			<div class="cart-footer">
+				<h3>
+					Разом: <span id="cart-total">0</span> грн
+				</h3>
+				<button class="checkout-button" id="checkout-button">
+					Оформити замовлення
+				</button>
+			</div>
+
+		</div>
+	</div>
+
+	<main class="content container pb-3">
         @RenderBody()
     </main>
 
@@ -183,6 +214,7 @@
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/js/carOff.js"  asp-append-version="true"></script>
 
 @await RenderSectionAsync("Scripts", required: false)
 </body>

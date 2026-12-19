@@ -182,3 +182,69 @@ body {
         .extra-links a:hover {
             color: #9b6dff;
         }
+
+/* ===== FORCE GREEN THEME ===== */
+
+body {
+    background: linear-gradient(135deg, #f4f3f1, #cbd9c1) !important;
+}
+
+    body::before {
+        background: radial-gradient(circle at 20% 30%, rgba(112,145,103,.45), transparent 40%), radial-gradient(circle at 80% 70%, rgba(151,191,121,.4), transparent 40%) !important;
+    }
+
+.login-container {
+    box-shadow: 0 25px 80px rgba(94,133,82,.25), inset 0 0 30px rgba(255,255,255,.35) !important;
+    border-color: rgba(112,145,103,.3) !important;
+}
+
+    .login-container.tilt-active {
+        box-shadow: 0 45px 100px rgba(94,133,82,.35), inset 0 0 35px rgba(255,255,255,.4) !important;
+    }
+
+    .login-container h2 {
+        color: #456b3c !important;
+    }
+
+.input-group input {
+    color: #3e5836 !important;
+    border-color: rgba(112,145,103,.35) !important;
+}
+
+    .input-group input::placeholder {
+        color: rgba(69,107,60,.6) !important;
+    }
+
+    .input-group input:hover {
+        border-color: #8db472 !important;
+        box-shadow: 0 0 18px rgba(112,145,103,.25) !important;
+    }
+
+    .input-group input:focus {
+        background: rgba(255,255,255,.65) !important;
+        border-color: #709167 !important;
+        box-shadow: 0 0 25px rgba(112,145,103,.4) !important;
+    }
+
+.btn-login {
+    background: linear-gradient(135deg,#628a55,#97bf79) !important;
+    color: white !important;
+}
+
+    .btn-login:hover {
+        background: linear-gradient(135deg,#5e8552,#8db472) !important;
+        box-shadow: 0 15px 40px rgba(94,133,82,.45) !important;
+    }
+
+    .btn-login .eye {
+        background: #3e5836 !important;
+    }
+
+.extra-links a {
+    color: #5e8552 !important;
+}
+
+    .extra-links a:hover {
+        color: #456b3c !important;
+        text-shadow: 0 0 12px rgba(112,145,103,.4) !important;
+    }
