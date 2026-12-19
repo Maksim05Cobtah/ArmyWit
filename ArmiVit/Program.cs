@@ -1,16 +1,10 @@
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using Data;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.WebHost.UseUrls("http://localhost:9999");
-// Add services to the container.
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
@@ -19,22 +13,27 @@ builder.Services.AddControllersWithViews()
             ReferenceHandler.IgnoreCycles;
     });
 
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseStaticFiles();
-
 app.UseRouting();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -46,16 +45,11 @@ using (var scope = app.Services.CreateScope())
     string adminEmail = "admin@gmail.com";
     string adminPassword = "Admin123!";
 
-    // створення ролі
     if (!await roleManager.RoleExistsAsync("Admin"))
     {
         await roleManager.CreateAsync(new IdentityRole("Admin"));
     }
-    app.UseRouting();
 
-    app.UseAuthentication();
-    app.UseAuthorization();
-    // створення користувача
     var admin = await userManager.FindByEmailAsync(adminEmail);
 
     if (admin == null)
@@ -66,13 +60,14 @@ using (var scope = app.Services.CreateScope())
             Email = adminEmail
         };
 
-        await userManager.CreateAsync(admin, adminPassword);
-        await userManager.AddToRoleAsync(admin, "Admin");
+        var result = await userManager.CreateAsync(admin, adminPassword);
+
+        if (result.Succeeded)
+        {
+            await userManager.AddToRoleAsync(admin, "Admin");
+        }
     }
 }
-
-
-app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",

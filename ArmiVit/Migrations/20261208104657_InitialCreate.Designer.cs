@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ArmiVit.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261114094942_INIT_DB__2")]
-    partial class INIT_DB__2
+    [Migration("20261208104657_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -131,6 +131,68 @@ namespace ArmiVit.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("ArmiVit.Models.Certificate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AboutPageId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AboutPageId");
+
+                    b.ToTable("Certificates");
+                });
+
+            modelBuilder.Entity("ArmiVit.Models.ConsultationRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsProcessed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProductName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ConsultationRequests");
+                });
+
             modelBuilder.Entity("ArmiVit.Models.GetIn", b =>
                 {
                     b.Property<int>("Id")
@@ -146,7 +208,6 @@ namespace ArmiVit.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Texts")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -164,17 +225,20 @@ namespace ArmiVit.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
 
-                    b.Property<int>("AboutPageId")
+                    b.Property<int?>("AboutPageId")
                         .HasColumnType("int");
 
                     b.Property<string>("ImgPath")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.HasKey("id");
 
                     b.HasIndex("AboutPageId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[AboutPageId] IS NOT NULL");
 
                     b.ToTable("Images");
                 });
@@ -194,7 +258,6 @@ namespace ArmiVit.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Texts")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -215,10 +278,25 @@ namespace ArmiVit.Migrations
                     b.Property<int>("AboutPageId")
                         .HasColumnType("int");
 
+                    b.Property<bool?>("IsAccompaniment")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool?>("IsPgkOffers")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("IsService")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Price")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Time")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -401,6 +479,26 @@ namespace ArmiVit.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("ArmiVit.Models.Certificate", b =>
+                {
+                    b.HasOne("ArmiVit.Models.AboutPage", "AboutPage")
+                        .WithMany("Certificates")
+                        .HasForeignKey("AboutPageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AboutPage");
+                });
+
+            modelBuilder.Entity("ArmiVit.Models.ConsultationRequest", b =>
+                {
+                    b.HasOne("Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("ArmiVit.Models.GetIn", b =>
                 {
                     b.HasOne("ArmiVit.Models.Service", "Service")
@@ -416,9 +514,7 @@ namespace ArmiVit.Migrations
                 {
                     b.HasOne("ArmiVit.Models.AboutPage", null)
                         .WithOne("Images")
-                        .HasForeignKey("ArmiVit.Models.Images", "AboutPageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ArmiVit.Models.Images", "AboutPageId");
                 });
 
             modelBuilder.Entity("ArmiVit.Models.Result", b =>
@@ -507,6 +603,8 @@ namespace ArmiVit.Migrations
 
             modelBuilder.Entity("ArmiVit.Models.AboutPage", b =>
                 {
+                    b.Navigation("Certificates");
+
                     b.Navigation("Images")
                         .IsRequired();
 
