@@ -1,20 +1,10 @@
-using Data;
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using Telegram.Bot;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.WebHost.UseUrls("http://localhost:9999");
-
-// База даних та Identity
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
-    .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders();
 
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
@@ -23,14 +13,13 @@ builder.Services.AddControllersWithViews()
             ReferenceHandler.IgnoreCycles;
     });
 
-// Реєстрація Telegram Bot Client та фонового Polling-сервісу
-var botToken = builder.Configuration["TelegramBot:Token"]
-    ?? throw new InvalidOperationException("Не знайдено TelegramBot:Token у конфігурації.");
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddHttpClient("telegram_bot")
-    .AddTypedClient<ITelegramBotClient>(httpClient => new TelegramBotClient(botToken, httpClient));
-
-builder.Services.AddHostedService<TelegramPollingService>();
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
 
 var app = builder.Build();
 
@@ -41,13 +30,11 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStaticFiles();
-
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Ініціалізація ролі Admin та користувача за замовчуванням
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -71,8 +58,12 @@ using (var scope = app.Services.CreateScope())
             Email = adminEmail
         };
 
-        await userManager.CreateAsync(admin, adminPassword);
-        await userManager.AddToRoleAsync(admin, "Admin");
+        var result = await userManager.CreateAsync(admin, adminPassword);
+
+        if (result.Succeeded)
+        {
+            await userManager.AddToRoleAsync(admin, "Admin");
+        }
     }
 }
 
