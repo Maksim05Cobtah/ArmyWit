@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
-using Data;
+using Telegram.Bot;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +38,6 @@ app.UseAuthorization();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
@@ -51,7 +50,6 @@ using (var scope = app.Services.CreateScope())
     }
 
     var admin = await userManager.FindByEmailAsync(adminEmail);
-
     if (admin == null)
     {
         admin = new ApplicationUser
