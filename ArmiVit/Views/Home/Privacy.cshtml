@@ -156,7 +156,9 @@
                 <div class="priceDiv">
                     <p>Ціна: @privac.Price грн</p>
                 </div>
-
+                <div class= "offerd-button_Div" >
+                    <button class="offered-button" onclick="addItem(this)" data-id ="@privac.Id" data-name ="@privac.Name" data-price = "@privac.Price" data-is-product="false">Замовити</button>
+                </div>
             </div>
             }
         }
@@ -209,6 +211,10 @@
                     <p>@privac.Price ГРН</p>
                 </div>
 
+                <div class= "offerd-button_Div-supr" >
+                    <button class="offered-button-supr" onclick="addItem(this)" data-id = "@privac.Id" data-name ="Супровід" data-price = "@privac.Price" data-is-product="false">Замовити</button>
+                </div>
+
             </div>
             }
         }
@@ -259,10 +265,21 @@
                         <p>@package.Price ГРН</p>
                     </div>
 
+                    <div class= "offerd-button_Div-PKG" >
+                    <button class="offered-button-supr"
+        onclick="addItem(this)"
+        data-id="@package.Id"
+        data-name="@package.Name"
+        data-price="@package.Price"
+        data-is-product="false">
+    Замовити
+</button>
+                </div>
+
                 </div>
             }
         }
 
     </div>
 
-</section>
+    
