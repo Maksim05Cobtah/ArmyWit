@@ -38,23 +38,32 @@
         
     }
 
-    <div class="form-group">
-        <label>Сертефікати</label>
-        @foreach (var cef in Model.Certeficates)
-        {   
-            <div class="image-view">
-    <img src="@cef.ImageUrl" alt="Сертифікат" style="max-width: 200px;" />
+  <div class="form-group">
+    <label>Сертифікати</label>
 
-    <button type="button"
-            class="delete-specification delete-dynamic-row"
-            data-id="@cef.Id"
-            data-route="certf">
-        ×
-    </button>
-</div>
+    <div class="certificates-container">
+        @foreach (var cef in Model.Certeficates)
+        {
+            <div class="image-view" style="position: relative">
+                <img src="@cef.ImageUrl"
+                     alt="Сертифікат" />
+
+                <button type="button"
+                        class="delete-specification delete-dynamic-row"
+                        data-id="@cef.Id"
+                        data-route="certf">
+                    ×
+                </button>
+            </div>
         }
-        <input type="file" id="imagesInput" accept="image/*" asp-for="Certeficate_Images" multiple/>
     </div>
+
+    <input type="file"
+           id="imagesInput"
+           accept="image/*"
+           asp-for="Certeficate_Images"
+           multiple />
+</div>
 
     <button type="submit">Зберегти</button>
 

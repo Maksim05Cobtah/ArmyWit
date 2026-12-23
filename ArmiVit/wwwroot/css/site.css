@@ -1801,7 +1801,7 @@ body {
     width: 100%;
     margin-top: 25px;
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
 }
 
 .offerproduct {
@@ -1816,8 +1816,7 @@ body {
     border-radius: 18px;
 
     background: var(--pd-gradient);
-    color: #22174b;
-
+    color: #fff;
     font-family: inherit;
     font-size: 17px;
     font-weight: 800;

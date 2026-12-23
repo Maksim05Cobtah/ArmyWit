@@ -1,0 +1,40 @@
+.certificates-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.certificates-container .image-view {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 250px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.certificates-container .image-view img {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+    box-sizing: border-box;
+}
+
+.remove-image {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #f5f8f1;
+    color: #66865e;
+    cursor: pointer;
+    font-size: 20px;
+}
