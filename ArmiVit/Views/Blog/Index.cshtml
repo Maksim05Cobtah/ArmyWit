@@ -1,0 +1,102 @@
+
+@model IEnumerable<Models.BlogPost>
+
+@{
+    ViewData["Title"] = "Блог ArmiVit";
+}
+
+<link rel="stylesheet" href="~/css/Blog.css" />
+
+<section class="blog-hero">
+    <span class="blog-eyebrow">ARMI VIT • БЛОГ</span>
+    <h1>Здоров'я починається <span>з турботи про себе</span></h1>
+    <p>
+        Корисні статті, поради нутриціолога та рекомендації
+        для здорового способу життя.
+    </p>
+</section>
+
+<div class="blog-public-container">
+
+    <div class="blog-section-heading">
+        <div>
+            <span class="blog-eyebrow">НАШІ ПУБЛІКАЦІЇ</span>
+            <h2>Останні статті</h2>
+        </div>
+    </div>
+
+    <div class="blog-category-list">
+        <a asp-action="Index">Усі статті</a>
+        <a asp-action="Index" asp-route-category="Правильне харчування">Харчування</a>
+        <a asp-action="Index" asp-route-category="Вітаміни та добавки">Вітаміни</a>
+        <a asp-action="Index" asp-route-category="Здоров'я">Здоров'я</a>
+        <a asp-action="Index" asp-route-category="Рецепти">Рецепти</a>
+        <a asp-action="Index" asp-route-category="Поради нутриціолога">Поради</a>
+    </div>
+
+    <div class="blog-grid">
+
+        @foreach (var post in Model)
+        {
+            <article class="blog-card">
+
+                <a asp-action="Details"
+                   asp-route-id="@post.Id"
+                   class="blog-card-image">
+
+                    @if (!string.IsNullOrEmpty(post.ImagePath))
+                    {
+                        <img src="/images/blog/@post.ImagePath"
+                             alt="@post.Title" />
+                    }
+                    else
+                    {
+                        <div class="blog-no-image">
+                            <span>ArmiVit</span>
+                        </div>
+                    }
+
+                    <span class="blog-card-category">
+                        @post.Category
+                    </span>
+                </a>
+
+                <div class="blog-card-content">
+
+                    <div class="blog-card-date">
+                        <i class="bi bi-calendar3"></i>
+                        @(post.PublishedAt?.ToString("dd.MM.yyyy") ?? "")
+                    </div>
+
+                    <h3>
+                        <a asp-action="Details"
+                           asp-route-id="@post.Id">
+                            @post.Title
+                        </a>
+                    </h3>
+
+                    <p>@post.ShortDescription</p>
+
+                    <a asp-action="Details"
+                       asp-route-id="@post.Id"
+                       class="blog-read-more">
+                        Читати статтю
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </article>
+        }
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="blog-empty">
+            <i class="bi bi-journal-text"></i>
+            <h3>Поки що статей немає</h3>
+            <p>Незабаром тут з'являться нові цікаві публікації.</p>
+        </div>
+    }
+
+</div>

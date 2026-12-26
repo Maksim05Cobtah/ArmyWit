@@ -1,0 +1,112 @@
+
+@model Models.BlogPost
+
+@{
+    ViewData["Title"] = "Створити статтю";
+}
+
+<link rel="stylesheet" href="~/css/Blog.css" />
+
+<div class="blog-editor-container">
+
+    <h1>Створення статті</h1>
+    <p>Підготуй нову публікацію для ArmiVit</p>
+
+    <form asp-action="Create"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="blog-form-group">
+            <label>Назва статті</label>
+            <input asp-for="Title"
+                   class="blog-input"
+                   placeholder="Введіть назву статті..." />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="blog-form-group">
+            <label>Короткий опис</label>
+            <textarea asp-for="ShortDescription"
+                      class="blog-input"
+                      rows="3"
+                      placeholder="Короткий опис статті..."></textarea>
+        </div>
+
+        <div class="blog-form-group">
+            <label>Категорія</label>
+
+            <select asp-for="Category" class="blog-input">
+                <option value="Правильне харчування">Правильне харчування</option>
+                <option value="Вітаміни та добавки">Вітаміни та добавки</option>
+                <option value="Здоров'я">Здоров'я</option>
+                <option value="Рецепти">Рецепти</option>
+                <option value="Поради нутриціолога">Поради нутриціолога</option>
+            </select>
+        </div>
+
+        <div class="blog-form-group">
+            <label>Головне фото статті</label>
+            <input asp-for="ImageFile"
+                   type="file"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   class="blog-input" />
+            <small>JPG, PNG або WEBP. Максимум 5 МБ.</small>
+        </div>
+
+        <div class="blog-form-group">
+            <label>Текст статті</label>
+
+            <textarea asp-for="Content" id="blogEditor"></textarea>
+
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+
+        <div class="blog-publish-option">
+            <input asp-for="IsPublished" type="checkbox" />
+            <label asp-for="IsPublished">Опублікувати статтю одразу</label>
+        </div>
+
+        <div class="blog-form-actions">
+            <button type="submit" class="blog-btn">
+                Зберегти статтю
+            </button>
+
+            <a asp-action="Index" class="blog-cancel-btn">
+                Скасувати
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script src="https://cdn.tiny.cloud/1/ik3nsrwhkhd1kbsdkaamnig7yv8zpic9kmu1j78cvgxu7mjz/tinymce/7/tinymce.min.js"
+        referrerpolicy="origin"></script>
+
+<script>
+    tinymce.init({
+        selector: '#blogEditor',
+        height: 600,
+        language: 'uk',
+        plugins: [
+            'advlist', 'autolink', 'lists', 'link', 'image',
+            'charmap', 'preview', 'anchor', 'searchreplace',
+            'visualblocks', 'code', 'fullscreen', 'insertdatetime',
+            'media', 'table', 'wordcount'
+        ],
+        toolbar:
+            'undo redo | blocks | bold italic underline | ' +
+            'forecolor backcolor | alignleft aligncenter alignright | ' +
+            'bullist numlist | link image media table | code fullscreen',
+
+        images_upload_url: '/BlogAdmin/UploadImage',
+        automatic_uploads: true,
+        images_reuse_filename: false,
+
+        content_style:
+            'body { font-family: Inter, sans-serif; font-size: 16px; line-height: 1.8; padding: 15px; }'
+    });
+</script>
