@@ -1,8 +1,10 @@
 
+using Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 using Telegram.Bot;
+using ArmiVit.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +22,18 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddSingleton<ITelegramBotClient>(sp =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+
+    var token = config["TelegramBot:Token"]
+        ?? throw new Exception("Telegram BotToken не налаштований");
+
+    return new TelegramBotClient(token);
+});
+
+builder.Services.AddScoped<TelegramNotificationService>();
 
 var app = builder.Build();
 

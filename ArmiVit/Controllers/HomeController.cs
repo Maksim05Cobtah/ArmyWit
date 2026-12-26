@@ -156,12 +156,38 @@ namespace ArmiVit.Controllers
         }
 
         [HttpPost]
+
+
         public async Task<IActionResult> OfferConsultation(
     int? productId,
     int? serviceId,
-    string custName,
-    string custPhone)
+    string? custName,
+    string? custPhone)
         {
+            // Перевірка імені та телефону
+            custName = custName?.Trim() ?? "";
+            custPhone = custPhone?.Trim() ?? "";
+
+            int digits = custPhone.Count(char.IsDigit);
+
+            if (custName.Length == 0 ||
+                custName.Length > 60 ||
+                custPhone.Length > 20 ||
+                digits < 10)
+            {
+                return BadRequest("Перевірте ім'я та номер телефону.");
+            }
+
+            if ((productId == null && serviceId == null) ||
+                (productId != null && serviceId != null))
+            {
+                return BadRequest("Неправильно вказано товар або послугу.");
+            }
+
+            string itemName;
+            string itemType;
+
+            // Заявка на товар
             if (productId != null)
             {
                 var product = await _context.Products
@@ -169,7 +195,10 @@ namespace ArmiVit.Controllers
                         p.Id == productId && !p.IsDeleted);
 
                 if (product == null)
-                    return NotFound();
+                    return NotFound("Товар не знайдено.");
+
+                itemName = product.Name;
+                itemType = "🛒 Товар";
 
                 var request = new ConsultationRequest
                 {
@@ -182,14 +211,18 @@ namespace ArmiVit.Controllers
 
                 _context.ConsultationRequests.Add(request);
             }
-            else if (serviceId != null)
+            // Заявка на послугу
+            else
             {
                 var service = await _context.Services
-                    .FirstOrDefaultAsync(p =>
-                        p.Id == serviceId && !p.IsDeleted);
+                    .FirstOrDefaultAsync(s =>
+                        s.Id == serviceId && !s.IsDeleted);
 
                 if (service == null)
-                    return NotFound();
+                    return NotFound("Послугу не знайдено.");
+
+                itemName = service.Name;
+                itemType = "🔧 Послуга";
 
                 var request = new ConsultationRequest
                 {
@@ -202,15 +235,42 @@ namespace ArmiVit.Controllers
 
                 _context.ConsultationRequests.Add(request);
             }
-            else
-            {
-                return BadRequest();
-            }
 
+            // Збереження заявки в базу даних
             await _context.SaveChangesAsync();
+
+            // Формування Telegram повідомлення
+            string message = $"""
+    📩 НОВА ЗАЯВКА НА КОНСУЛЬТАЦІЮ!
+
+    👤 Ім'я: {custName}
+    📞 Телефон: {custPhone}
+
+    {itemType}: {itemName}
+
+    📅 Дата: {DateTime.Now:dd.MM.yyyy HH:mm}
+
+    🌐 Сайт: ArmiVit
+    """;
+
+            // Надсилання повідомлення в Telegram
+            try
+            {
+                await _telegram.SendMessageAsync(message);
+
+                _logger.LogInformation(
+                    "Telegram повідомлення успішно надіслано.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Помилка надсилання Telegram повідомлення.");
+            }
 
             return Ok("Заявку успішно відправлено!");
         }
+
 
 
 
