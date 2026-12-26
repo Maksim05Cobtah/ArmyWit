@@ -1,11 +1,13 @@
-﻿using Data;
+﻿
+using ArmiVit.Models;
+using Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArmiVit.Controllers
 {
-    // УВАГА: тут телефони клієнтів. Захисти цей контролер так само, як інші сторінки адмінки
-    // (той самий атрибут/перевірка входу), інакше список побачить кожен, хто знає адресу /Consultations.
+    [Authorize(Roles = "Admin")]
     public class ConsultationsController : Controller
     {
         private readonly AppDbContext _context;
@@ -15,18 +17,18 @@ namespace ArmiVit.Controllers
             _context = context;
         }
 
-        // /Consultations            — усі заявки
-        // /Consultations?status=new  — тільки нові
-        // /Consultations?status=done — тільки оброблені
         public IActionResult Index(string? status)
         {
-            var active = _context.ConsultationRequests.Where(c => !c.IsDeleted);
+            var active = _context.ConsultationRequests
+                .Where(c => !c.IsDeleted);
 
             ViewBag.NewCount = active.Count(c => !c.IsProcessed);
             ViewBag.DoneCount = active.Count(c => c.IsProcessed);
             ViewBag.Status = status;
 
-            var query = active.Include(c => c.Product).AsQueryable();
+            var query = active
+                .Include(c => c.Product)
+                .AsQueryable();
 
             if (status == "new")
             {
@@ -37,7 +39,6 @@ namespace ArmiVit.Controllers
                 query = query.Where(c => c.IsProcessed);
             }
 
-            // Спочатку нові, всередині групи — найсвіжіші зверху
             var items = query
                 .OrderBy(c => c.IsProcessed)
                 .ThenByDescending(c => c.CreatedAt)
@@ -51,17 +52,18 @@ namespace ArmiVit.Controllers
         public IActionResult ToggleProcessed(int id, string? status)
         {
             var item = _context.ConsultationRequests
-                .FirstOrDefault(c => c.Id == id && !c.IsDeleted);
+                .FirstOrDefault(c =>
+                    c.Id == id && !c.IsDeleted);
 
             if (item == null)
-            {
                 return NotFound();
-            }
 
             item.IsProcessed = !item.IsProcessed;
+
             _context.SaveChanges();
 
-            return RedirectToAction(nameof(Index), new { status });
+            return RedirectToAction(
+                nameof(Index), new { status });
         }
 
         [HttpPost]
@@ -69,17 +71,18 @@ namespace ArmiVit.Controllers
         public IActionResult Delete(int id, string? status)
         {
             var item = _context.ConsultationRequests
-                .FirstOrDefault(c => c.Id == id && !c.IsDeleted);
+                .FirstOrDefault(c =>
+                    c.Id == id && !c.IsDeleted);
 
             if (item == null)
-            {
                 return NotFound();
-            }
 
-            item.IsDeleted = true;   // м'яке видалення
+            item.IsDeleted = true;
+
             _context.SaveChanges();
 
-            return RedirectToAction(nameof(Index), new { status });
+            return RedirectToAction(
+                nameof(Index), new { status });
         }
     }
 }

@@ -1842,3 +1842,58 @@ body {
     transform: scale(.97);
     box-shadow: 0 5px 15px rgba(124, 77, 222, .2);
 }
+.pd-input {
+    display: block;
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    margin-bottom: 14px;
+
+    background: #f8fff5;
+    color: #315b35;
+
+    border: 1.5px solid #d5e5d0;
+    border-radius: 13px;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    outline: none;
+    box-sizing: border-box;
+
+    transition: all .25s ease;
+}
+
+.pd-input::placeholder {
+    color: #91a68d;
+    font-weight: 400;
+    opacity: 1;
+}
+
+.pd-input:hover {
+    border-color: #b8d9b0;
+}
+
+.pd-input:focus {
+    border-color: #8fc782;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(143, 199, 130, .18);
+}
+
+.pd-input:valid:not(:placeholder-shown) {
+    border-color: #8fc782;
+}
+
+.pd-input:invalid:not(:placeholder-shown) {
+    border-color: #e58b8b;
+    box-shadow: 0 0 0 3px rgba(229, 139, 139, .12);
+}
+
+@media (max-width: 480px) {
+    .pd-input {
+        height: 48px;
+        font-size: 14px;
+        border-radius: 11px;
+    }
+}

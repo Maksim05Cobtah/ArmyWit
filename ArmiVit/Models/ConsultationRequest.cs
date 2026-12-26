@@ -1,5 +1,6 @@
 ﻿using Models;
 using System.ComponentModel.DataAnnotations;
+using Telegram.Bot.Types.Passport;
 
 namespace ArmiVit.Models
 {
@@ -18,8 +19,13 @@ namespace ArmiVit.Models
         public int? ProductId { get; set; }
         public Product? Product { get; set; }
 
+        // Послуги
+        public int? ServiceId { get; set; }
+        public Service? Service { get; set; }
+
         // Назва товару на момент заявки: лишається, навіть якщо товар потім змінять або видалять
         public string? ProductName { get; set; }
+        public string? ServiceName { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

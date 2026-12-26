@@ -1,52 +1,58 @@
+
 using ArmiVit.Models;
 using ArmiVit.Models.ViewsModel;
-using Microsoft.AspNetCore.Mvc;
+using ArmiVit.Services;
+using Azure.Core;
 using Data;
-using System.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
+using Telegram.Bot.Requests.Abstractions;
 
 namespace ArmiVit.Controllers
 {
     public class HomeController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly ILogger<HomeController> _logger;
+        private readonly TelegramNotificationService _telegram;
 
-        public HomeController(AppDbContext context)
+        public HomeController(
+            AppDbContext context,
+            TelegramNotificationService telegram,
+            ILogger<HomeController> logger)
         {
             _context = context;
+            _telegram = telegram;
+            _logger = logger;
         }
-
         public IActionResult Index(
-     string? searchTerm,
-     decimal? minPrice,
-     decimal? maxPrice)
+            string? searchTerm,
+            decimal? minPrice,
+            decimal? maxPrice)
         {
-            // Найдорожчий товар серед усіх НЕ видалених (не залежить від пошуку і фільтра)
             var maxProductPrice = _context.Products
                 .Where(p => !p.IsDeleted)
                 .Max(p => (decimal?)p.Price) ?? 0;
 
-            // Беремо лише НЕ видалені товари
             var productsQuery = _context.Products
                 .Where(p => !p.IsDeleted)
                 .AsQueryable();
 
-            // Пошук
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 productsQuery = productsQuery.Where(p =>
                     p.Name.Contains(searchTerm) ||
-                    p.Description.Contains(searchTerm));
+                    (p.Description != null &&
+                     p.Description.Contains(searchTerm)));
             }
 
-            // Мінімальна ціна
             if (minPrice.HasValue)
             {
                 productsQuery = productsQuery.Where(p =>
                     p.Price >= minPrice.Value);
             }
 
-            // Максимальна ціна
             if (maxPrice.HasValue)
             {
                 productsQuery = productsQuery.Where(p =>
@@ -55,7 +61,6 @@ namespace ArmiVit.Controllers
 
             var products = productsQuery.ToList();
 
-            // Категорії теж тільки активні
             var categories = _context.Categories
                 .Where(x => !x.IsDeleted)
                 .ToList();
@@ -65,7 +70,7 @@ namespace ArmiVit.Controllers
                 Products = products,
                 Categories = categories,
                 SearchTerm = searchTerm,
-                PriceRangeMax = maxProductPrice   // додано: кінець шкали
+                PriceRangeMax = maxProductPrice
             };
 
             return View(model);
@@ -77,15 +82,10 @@ namespace ArmiVit.Controllers
                 .FirstOrDefault(c => c.Id == id && !c.IsDeleted);
 
             if (category == null)
-            {
                 return NotFound();
-            }
 
-            // Тільки НЕ видалені товари
             var products = _context.Products
-                .Where(p =>
-                    p.CategoryId == id &&
-                    !p.IsDeleted)
+                .Where(p => p.CategoryId == id && !p.IsDeleted)
                 .ToList();
 
             var model = new ProductViewModel
@@ -99,7 +99,7 @@ namespace ArmiVit.Controllers
 
             ViewBag.CategoryName = category.Name;
 
-            return View(model); 
+            return View(model);
         }
 
         public IActionResult AboutMe()
@@ -109,14 +109,20 @@ namespace ArmiVit.Controllers
 
         public IActionResult Privacy()
         {
-            var about = _context.AboutPages.Include(c => c.Images).FirstOrDefault();
-            var privacy = _context.Services.Include(p => p.Results).Include(p => p.GetIns).ToList();
+            var about = _context.AboutPages
+                .Include(c => c.Images)
+                .FirstOrDefault();
+
+            var privacy = _context.Services
+                .Include(p => p.Results)
+                .Include(p => p.GetIns)
+                .ToList();
+
             var aboutme = new AboutPageViewModel()
             {
                 About = about,
                 Services = privacy,
-                certificates =_context.Certificates.ToList()
-
+                certificates = _context.Certificates.ToList()
             };
 
             return View(aboutme);
@@ -126,7 +132,6 @@ namespace ArmiVit.Controllers
             Duration = 0,
             Location = ResponseCacheLocation.None,
             NoStore = true)]
-
         public IActionResult Error()
         {
             return View(new ErrorViewModel
@@ -137,58 +142,167 @@ namespace ArmiVit.Controllers
             });
         }
 
-
         public IActionResult Pigeon(int id)
         {
             var product = _context.Products
                 .Include(p => p.Category)
-                .FirstOrDefault(p => p.Id == id && !p.IsDeleted);
+                .FirstOrDefault(p =>
+                    p.Id == id && !p.IsDeleted);
 
-            if (product == null) return NotFound();
+            if (product == null)
+                return NotFound();
+
             return View(product);
         }
 
-        // Встав у HomeController. Це ЗАМІНА попереднього методу Consultation (де був TODO).
-        // Угорі файлу потрібен  using Models;  (для ConsultationRequest).
+        [HttpPost]
+        public async Task<IActionResult> OfferConsultation(
+    int? productId,
+    int? serviceId,
+    string custName,
+    string custPhone)
+        {
+            if (productId != null)
+            {
+                var product = await _context.Products
+                    .FirstOrDefaultAsync(p =>
+                        p.Id == productId && !p.IsDeleted);
 
+                if (product == null)
+                    return NotFound();
+
+                var request = new ConsultationRequest
+                {
+                    ProductId = product.Id,
+                    ProductName = product.Name,
+                    CustomerName = custName,
+                    Phone = custPhone,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.ConsultationRequests.Add(request);
+            }
+            else if (serviceId != null)
+            {
+                var service = await _context.Services
+                    .FirstOrDefaultAsync(p =>
+                        p.Id == serviceId && !p.IsDeleted);
+
+                if (service == null)
+                    return NotFound();
+
+                var request = new ConsultationRequest
+                {
+                    ServiceId = service.Id,
+                    ServiceName = service.Name,
+                    CustomerName = custName,
+                    Phone = custPhone,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.ConsultationRequests.Add(request);
+            }
+            else
+            {
+                return BadRequest();
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok("Заявку успішно відправлено!");
+        }
+
+
+
+        // Надсилання заявки на консультацію
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Consultation(int productId, string? customerName, string? phone)
+        public async Task<IActionResult> Consultation(
+            int productId,
+            string? customerName,
+            string? phone)
         {
-            var product = _context.Products
-                .FirstOrDefault(p => p.Id == productId && !p.IsDeleted);
+
+            var product = await _context.Products
+                .FirstOrDefaultAsync(p =>
+                    p.Id == productId && !p.IsDeleted);
 
             if (product == null)
-            {
                 return NotFound();
-            }
 
             customerName = customerName?.Trim() ?? "";
             phone = phone?.Trim() ?? "";
 
             var digits = phone.Count(char.IsDigit);
 
-            // Перевірка на сервері (браузерну перевірку можна обійти)
-            if (customerName.Length == 0 || customerName.Length > 60 ||
-                phone.Length > 20 || digits < 10)
+            if (customerName.Length == 0 ||
+                customerName.Length > 60 ||
+                phone.Length > 20 ||
+                digits < 10)
             {
-                TempData["ConsultationError"] = "Перевірте дані: вкажіть ім’я та номер телефону (мінімум 10 цифр).";
-                return RedirectToAction("Pigeon", "Home", new { id = productId }, "consultation");
+                TempData["ConsultationError"] =
+                    "Перевірте ім'я та номер телефону.";
+
+                return RedirectToAction(
+                    "Pigeon",
+                    "Home",
+                    new { id = productId },
+                    "consultation");
             }
 
-            _context.ConsultationRequests.Add(new ConsultationRequest
+            var request = new ConsultationRequest
             {
                 ProductId = product.Id,
                 ProductName = product.Name,
                 CustomerName = customerName,
                 Phone = phone,
                 CreatedAt = DateTime.UtcNow
-            });
-            _context.SaveChanges();
+            };
+
+            _context.ConsultationRequests.Add(request);
+
+            await _context.SaveChangesAsync();
+
+            string message = $"""
+            🛒 НОВА ЗАЯВКА НА КОНСУЛЬТАЦІЮ!
+
+            👤 Ім'я: {customerName}
+            📞 Телефон: {phone}
+
+            📦 Товар: {product.Name}
+            💰 Ціна: {product.Price:N2} грн
+
+            📅 Дата: {DateTime.Now:dd.MM.yyyy HH:mm}
+
+            🌐 Сайт: ArmiVit
+            """;
+            try
+            {
+                await _telegram.SendMessageAsync(message);
+
+                _logger.LogInformation("Telegram повідомлення успішно надіслано.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Помилка надсилання Telegram повідомлення.");
+            }
+            try
+            {
+                await _telegram.SendMessageAsync(message);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(
+                    $"Telegram error: {ex.Message}");
+            }
 
             TempData["ConsultationSent"] = true;
-            return RedirectToAction("Pigeon", "Home", new { id = productId }, "consultation");
-        }
 
+            return RedirectToAction(
+                "Pigeon",
+                "Home",
+                new { id = productId },
+                "consultation");
+        }
     }
 }

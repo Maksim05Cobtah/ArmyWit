@@ -187,27 +187,105 @@ cartOverlay?.addEventListener("click", event => {
 
 // Оформлення замовлення
 
-document.getElementById("checkout-button")?.addEventListener("click", () => {
+
+document.getElementById("checkout-button")?.addEventListener("click", async () => {
+
     if (cart.length === 0) {
         alert("Ваш кошик порожній!");
         return;
     }
 
-    let message = "Ваше замовлення:\n\n";
+    let username = document.getElementById("cart-inp-name").value;
+    let userphone = document.getElementById("cart-inp-phone").value;
 
-    cart.forEach(item => {
-        message += `${item.name} x ${item.quantity} — ${(item.price * item.quantity).toFixed(2)} грн\n`;
-    });
+    // Проходимо по всіх ключах LocalStorage
+    for (let i = 0; i < localStorage.length; i++) {
 
-    const total = cart.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0
-    );
+        let key = localStorage.key(i);
+        let value = JSON.parse(localStorage.getItem(key));
 
-    message += `\nЗагальна сума: ${total.toFixed(2)} грн`;
+        // Перевіряємо, чи це масив
+        if (!Array.isArray(value)) continue;
 
-    alert(message);
+        // Проходимо по кожному елементу масиву
+        for (const item of value) {
+            for (let i = 0; i <= item.quantity; i++){
+            let id = item.id;
+
+            console.log(id);
+            console.log(item);
+
+            try {
+                const response = await fetch('/Home/OfferConsultation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: new URLSearchParams({
+                        ...(item.isProduct === true
+                            ? { productId: id }
+                            : { serviceId: id }),
+
+                        custName: username,
+                        custPhone: userphone
+                    })
+                });
+
+                if (response.ok) {
+                    const message = await response.text();
+                    console.log(message);
+                }
+                else if (response.status === 400) {
+                    alert('Помилка запиту! \nПеревірте правильність введених даних та спробуйте ще раз. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status === 401) {
+                    alert('Помилка авторизації! \nМожливо, ваша сесія завершилася. Спробуйте увійти в акаунт повторно. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status === 403) {
+                    alert('Доступ заборонено! \nУ вас недостатньо прав для виконання цієї дії. Якщо вважаєте, що це помилка, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status === 404) {
+                    alert('Помилка даних! \nСхоже, запитувані дані не знайдено. Спробуйте оновити сторінку. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status === 405) {
+                    alert('Помилка запиту! \nВикористано неправильний метод звернення до сервера. Спробуйте оновити сторінку. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status === 408) {
+                    alert('Час очікування вичерпано! \nСпробуйте повторити запит. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status === 409) {
+                    alert('Конфлікт даних! \nМожливо, дані вже були змінені. Оновіть сторінку та спробуйте ще раз. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status === 429) {
+                    alert('Забагато запитів! \nЗачекайте трохи та спробуйте ще раз. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else if (response.status >= 500) {
+                    alert('Помилка сервера! \nНа жаль, виникла технічна проблема. Спробуйте повторити запит пізніше. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+                else {
+                    alert('Невідома помилка! \nСпробуйте оновити сторінку та повторити запит. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
+                    return;
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert('Помилка з’єднання із сервером!');
+                return;
+            }
+        }
+    }
+    }
 });
+
 
 // Початкове оновлення
 

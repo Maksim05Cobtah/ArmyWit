@@ -133,6 +133,15 @@
 				<h3>
 					Разом: <span id="cart-total">0</span> грн
 				</h3>
+				<input class="pd-input" type="text" name="customerName"
+                           placeholder="Ваше ім’я" autocomplete="name"
+                           maxlength="60" id="cart-inp-name" required="" />
+
+				<input class="pd-input" type="tel" name="phone"
+					   placeholder="+380 __ ___ __ __" autocomplete="tel" inputmode="tel"
+					   pattern="[0-9+()\s\-]{10,}" title="Введіть номер телефону, мінімум 10 цифр"
+					   maxlength="20" id="cart-inp-phone" required="" />
+				
 				<button class="checkout-button" id="checkout-button">
 					Оформити замовлення
 				</button>
