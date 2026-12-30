@@ -6,13 +6,13 @@
 .blog-hero {
     text-align: center;
     padding: 85px 20px 75px;
-    background: linear-gradient(135deg, #f5efff, #fff9f1);
+    background: linear-gradient(135deg, #5E8552, #fff9f1);
     border-radius: 0 0 35px 35px;
     margin-bottom: 65px;
 }
 
 .blog-eyebrow {
-    color: #987ac7;
+    color: #456B3C;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 3px;
@@ -26,7 +26,7 @@
 }
 
 .blog-hero h1 span {
-    color: #a78bd2;
+    color: #456B3C;
     display: block;
 }
 
@@ -67,13 +67,13 @@
     padding: 11px 20px;
     border-radius: 30px;
     background: #f4effb;
-    color: #76638f;
+    color: #000000;
     font-size: 14px;
     transition: .3s;
 }
 
 .blog-category-list a:hover {
-    background: #a78bd2;
+    background: #709167;
     color: white;
     transform: translateY(-2px);
 }
@@ -103,7 +103,7 @@
     display: block;
     position: relative;
     overflow: hidden;
-    background: #f1eafa;
+    background: #ffffff;
 }
 
 .blog-card-image img {
@@ -135,7 +135,7 @@
     padding: 8px 14px;
     border-radius: 20px;
     font-size: 12px;
-    color: #8269a8;
+    color: #456B3C;
 }
 
 .blog-card-content {
@@ -172,7 +172,7 @@
     align-items: center;
     margin-top: 12px;
     text-decoration: none;
-    color: #9476c0;
+    color: #709167;
     font-weight: 600;
 }
 
@@ -195,7 +195,7 @@
 
 .blog-back {
     display: inline-block;
-    color: #9678c0;
+    color: #709267;
     text-decoration: none;
     margin-bottom: 35px;
 }
@@ -206,7 +206,7 @@
 }
 
 .blog-article-category {
-    color: #987ac7;
+    color: #709267;
     font-weight: 600;
     font-size: 14px;
 }
@@ -276,7 +276,7 @@
 }
 
 .blog-article-footer a {
-    color: #9476c0;
+    color: #709167;
     text-decoration: none;
     font-weight: 600;
 }
@@ -313,7 +313,7 @@
     padding: 13px 24px;
     border: none;
     border-radius: 12px;
-    background: #a58aca;
+    background: #709167;
     color: white;
     font-weight: 600;
     text-decoration: none;
@@ -322,7 +322,7 @@
 }
 
 .blog-btn:hover {
-    background: #896cb2;
+    background: #456b3c;
     color: white;
     transform: translateY(-2px);
 }
@@ -440,7 +440,7 @@
 }
 
 .blog-input:focus {
-    border-color: #a78bd2;
+    border-color: #456b3c;
     box-shadow: 0 0 0 3px rgba(167,139,210,.12);
 }
 
