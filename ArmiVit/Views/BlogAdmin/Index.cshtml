@@ -1,0 +1,98 @@
+
+@model IEnumerable<Models.BlogPost>
+
+@{
+    ViewData["Title"] = "Керування блогом";
+}
+
+<link rel="stylesheet" href="~/css/Blog.css" />
+
+<div class="blog-admin">
+    <div class="blog-admin-header">
+        <div>
+            <h1>Блог ArmiVit</h1>
+            <p>Керування статтями та публікаціями</p>
+        </div>
+
+        <a asp-action="Create" class="blog-btn">
+            + Створити статтю
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="blog-admin-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Фото</th>
+                    <th>Назва</th>
+                    <th>Категорія</th>
+                    <th>Статус</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var post in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(post.ImagePath))
+                            {
+                                <img src="/images/blog/@post.ImagePath"
+                                     class="admin-blog-image" />
+                            }
+                        </td>
+
+                        <td>@post.Title</td>
+                        <td>@post.Category</td>
+
+                        <td>
+                            @if (post.IsDeleted)
+                            {
+                                <span class="status-deleted">Видалено</span>
+                            }
+                            else if (post.IsPublished)
+                            {
+                                <span class="status-published">Опубліковано</span>
+                            }
+                            else
+                            {
+                                <span class="status-draft">Чернетка</span>
+                            }
+                        </td>
+
+                        <td class="blog-actions">
+                            <a asp-action="Edit"
+                               asp-route-id="@post.Id"
+                               class="edit-btn">
+                                Редагувати
+                            </a>
+
+                            @if (!post.IsDeleted)
+                            {
+                                <form asp-action="Delete"
+                                      asp-route-id="@post.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Видалити статтю?')">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="delete-btn">
+                                        Видалити
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

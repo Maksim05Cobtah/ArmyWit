@@ -11,6 +11,7 @@ namespace Data
             : base(options) { }
 
         public DbSet<Product> Products { get; set; }
+        public DbSet<BlogPost> BlogPosts { get; set; }
 
         public DbSet<Categories> Categories { get; set; }
         public DbSet<Images> Images { get; set; }
@@ -20,6 +21,7 @@ namespace Data
         public DbSet<Result> Results { get; set; }
         public DbSet<GetIn> GetIns { get; set; }
         public DbSet<ConsultationRequest> ConsultationRequests { get; set; }
+ 
     }
 }
 

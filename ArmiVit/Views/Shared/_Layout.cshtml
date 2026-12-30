@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ArmiVit</title>
-
+	
+	<link rel="stylesheet" href="~/css/Blog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Product.css" asp-append-version="true" />
@@ -69,12 +70,24 @@
                                     Про нас
                                 </a>
                             </li>
+							<li class="nav-item">
+								<a class="nav-link"
+								   asp-controller="Blog"
+								   asp-action="Index">
+									Блог
+								</a>
+							</li>
 
                         </ul>
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
                         {
                             <div class="admin-buttons">
+								<a asp-controller="BlogAdmin"
+   asp-action="Index"
+   class="admin-btn">
+									Блог
+								</a>
 
                                 <a asp-controller="Categories"
                                        asp-action="AddCategories"
