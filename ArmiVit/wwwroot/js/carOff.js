@@ -188,102 +188,84 @@ cartOverlay?.addEventListener("click", event => {
 // Оформлення замовлення
 
 
-document.getElementById("checkout-button")?.addEventListener("click", async () => {
+document.getElementById("checkout-button")?.addEventListener("click", async function () {
+
+    const button = this;
 
     if (cart.length === 0) {
         alert("Ваш кошик порожній!");
         return;
     }
 
-    let username = document.getElementById("cart-inp-name").value;
-    let userphone = document.getElementById("cart-inp-phone").value;
+    const username = document.getElementById("cart-inp-name").value.trim();
+    const userphone = document.getElementById("cart-inp-phone").value.trim();
 
-    // Проходимо по всіх ключах LocalStorage
-    for (let i = 0; i < localStorage.length; i++) {
+    const digits = userphone.replace(/\D/g, "").length;
 
-        let key = localStorage.key(i);
-        let value = JSON.parse(localStorage.getItem(key));
+    if (!username || username.length > 60 ||
+        userphone.length > 20 || digits < 10) {
+        alert("Перевірте ім'я та номер телефону!");
+        return;
+    }
 
-        // Перевіряємо, чи це масив
-        if (!Array.isArray(value)) continue;
+    // Формуємо одне замовлення з усіх товарів
+    const order = {
+        custName: username,
+        custPhone: userphone,
 
-        // Проходимо по кожному елементу масиву
-        for (const item of value) {
-            for (let i = 0; i <= item.quantity; i++){
-            let id = item.id;
+        items: cart.map(item => ({
+            id: Number(item.id),
+            isProduct: item.isProduct === true,
+            quantity: Number(item.quantity)
+        }))
+    };
 
-            console.log(id);
-            console.log(item);
+    button.disabled = true;
+    button.textContent = "Оформлення...";
 
-            try {
-                const response = await fetch('/Home/OfferConsultation', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-                    body: new URLSearchParams({
-                        ...(item.isProduct === true
-                            ? { productId: id }
-                            : { serviceId: id }),
+    try {
+        const response = await fetch('/Home/OfferConsultation', {
+            method: 'POST',
 
-                        custName: username,
-                        custPhone: userphone
-                    })
-                });
+            headers: {
+                'Content-Type': 'application/json'
+            },
 
-                if (response.ok) {
-                    const message = await response.text();
-                    console.log(message);
-                }
-                else if (response.status === 400) {
-                    alert('Помилка запиту! \nПеревірте правильність введених даних та спробуйте ще раз. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status === 401) {
-                    alert('Помилка авторизації! \nМожливо, ваша сесія завершилася. Спробуйте увійти в акаунт повторно. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status === 403) {
-                    alert('Доступ заборонено! \nУ вас недостатньо прав для виконання цієї дії. Якщо вважаєте, що це помилка, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status === 404) {
-                    alert('Помилка даних! \nСхоже, запитувані дані не знайдено. Спробуйте оновити сторінку. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status === 405) {
-                    alert('Помилка запиту! \nВикористано неправильний метод звернення до сервера. Спробуйте оновити сторінку. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status === 408) {
-                    alert('Час очікування вичерпано! \nСпробуйте повторити запит. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status === 409) {
-                    alert('Конфлікт даних! \nМожливо, дані вже були змінені. Оновіть сторінку та спробуйте ще раз. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status === 429) {
-                    alert('Забагато запитів! \nЗачекайте трохи та спробуйте ще раз. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else if (response.status >= 500) {
-                    alert('Помилка сервера! \nНа жаль, виникла технічна проблема. Спробуйте повторити запит пізніше. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
-                else {
-                    alert('Невідома помилка! \nСпробуйте оновити сторінку та повторити запит. Якщо помилка не зникне, повідомте нас. Дякуємо за розуміння!');
-                    return;
-                }
+            body: JSON.stringify(order)
+        });
 
-            } catch (error) {
-                console.error(error);
-                alert('Помилка з’єднання із сервером!');
-                return;
-            }
+        const result = await response.text();
+
+        if (response.ok) {
+
+            alert("Дякуємо! Ваше замовлення успішно оформлено!");
+
+            // Очищаємо кошик тільки після успішного збереження
+            cart = [];
+
+            saveCart();
+            updateCart();
+
+            document.getElementById("cart-inp-name").value = "";
+            document.getElementById("cart-inp-phone").value = "";
+
+            cartOverlay?.classList.remove("active");
         }
+        else {
+            alert("Помилка оформлення замовлення: " + result);
+        }
+
     }
+    catch (error) {
+        console.error("Checkout error:", error);
+
+        alert("Не вдалося з'єднатися із сервером. Спробуйте ще раз.");
     }
+    finally {
+        button.disabled = false;
+        button.textContent = "Оформити замовлення";
+    }
+
 });
 
 
