@@ -70,19 +70,11 @@
                         <dt>Категорія</dt>
                         <dd>@categoryName</dd>
                     </div>
-                    <div class="pd-spec">
-                        <dt>Популярний товар</dt>
-                        <dd>
-                            @if (Model.IsPopular)
-                            {
-                                <span class="pd-tag pd-tag-yes">★ Так</span>
-                            }
-                            else
-                            {
-                                <span class="pd-tag pd-tag-no">Ні</span>
-                            }
-                        </dd>
-                    </div>
+                    
+                            <div class = "offerProductDiv">
+            <button class= "offerproduct" onclick="addItem(this)" data-id = "@Model.Id" data-name = "@Model.Name" data-price = "@Model.Price" data-is-product="true">Додати в кошик</button>
+            </div>
+                   
                 </dl>
             </div>
         </div>
@@ -135,8 +127,6 @@
 
 
         </section>
-        <div class = "offerProductDiv">
-            <button class= "offerproduct" onclick="addItem(this)" data-id = "@Model.Id" data-name = "@Model.Name" data-price = "@Model.Price" data-is-product="true">Додати в кошик</button>
-            </div>
+        
     </article>
 </section>

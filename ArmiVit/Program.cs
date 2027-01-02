@@ -1,8 +1,10 @@
 
+using Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
-using Data;
+using Telegram.Bot;
+using ArmiVit.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +23,18 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddSingleton<ITelegramBotClient>(sp =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+
+    var token = config["TelegramBot:Token"]
+        ?? throw new Exception("Telegram BotToken не налаштований");
+
+    return new TelegramBotClient(token);
+});
+
+builder.Services.AddScoped<TelegramNotificationService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -38,7 +52,6 @@ app.UseAuthorization();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
@@ -51,7 +64,6 @@ using (var scope = app.Services.CreateScope())
     }
 
     var admin = await userManager.FindByEmailAsync(adminEmail);
-
     if (admin == null)
     {
         admin = new ApplicationUser

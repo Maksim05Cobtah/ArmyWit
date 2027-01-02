@@ -4,12 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ArmiVit</title>
-
+	
+	<link rel="stylesheet" href="~/css/Blog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Product.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/AboutMe.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Consultations.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/AboutUs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Product.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ArmiVit.styles.css" asp-append-version="true" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -68,12 +70,24 @@
                                     Про нас
                                 </a>
                             </li>
+							<li class="nav-item">
+								<a class="nav-link"
+								   asp-controller="Blog"
+								   asp-action="Index">
+									Блог
+								</a>
+							</li>
 
                         </ul>
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
                         {
                             <div class="admin-buttons">
+								<a asp-controller="BlogAdmin"
+   asp-action="Index"
+   class="admin-btn">
+									Блог
+								</a>
 
                                 <a asp-controller="Categories"
                                        asp-action="AddCategories"
@@ -132,6 +146,15 @@
 				<h3>
 					Разом: <span id="cart-total">0</span> грн
 				</h3>
+				<input class="pd-input" type="text" name="customerName"
+                           placeholder="Ваше ім’я" autocomplete="name"
+                           maxlength="60" id="cart-inp-name" required="" />
+
+				<input class="pd-input" type="tel" name="phone"
+					   placeholder="+380 __ ___ __ __" autocomplete="tel" inputmode="tel"
+					   pattern="[0-9+()\s\-]{10,}" title="Введіть номер телефону, мінімум 10 цифр"
+					   maxlength="20" id="cart-inp-phone" required="" />
+				
 				<button class="checkout-button" id="checkout-button">
 					Оформити замовлення
 				</button>

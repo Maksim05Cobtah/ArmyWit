@@ -341,3 +341,179 @@
                     width: 100%;
                 }
 }
+
+/* ===== ACCORDION ДЛЯ ПОВТОРНИХ ЗАЯВОК ===== */
+
+.accordion {
+    width: 100%;
+    border: 1px solid var(--cr-line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .65);
+    transition: box-shadow .25s ease, border-color .25s ease;
+}
+
+.accordion:hover {
+    border-color: var(--cr-accent-light);
+    box-shadow: 0 8px 22px rgba(91, 47, 176, .1);
+}
+
+/* Заголовок Accordion */
+
+.accordion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 20px;
+    cursor: pointer;
+    color: var(--cr-ink);
+    background: rgba(167, 139, 250, .09);
+    transition: background .2s ease;
+    user-select: none;
+}
+
+.accordion-header:hover {
+    background: rgba(167, 139, 250, .18);
+}
+
+.accordion-header strong {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.accordion-header span {
+    color: var(--cr-muted);
+    font-size: 14px;
+}
+
+/* Стрілка */
+
+.accordion .arrow {
+    color: var(--cr-accent);
+    font-size: 13px;
+    transition: transform .3s ease;
+}
+
+.accordion.active .arrow {
+    transform: rotate(180deg);
+}
+
+/* Контент */
+
+.accordion-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding: 0 18px;
+    opacity: 0;
+    transition: grid-template-rows .3s ease,
+                opacity .3s ease,
+                padding .3s ease;
+}
+
+.accordion.active .accordion-content {
+    grid-template-rows: 1fr;
+    padding: 12px 18px;
+    opacity: 1;
+}
+
+/* Окрема заявка всередині */
+
+.offer-accord {
+    min-height: 0;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--cr-line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .8);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.offer-accord:last-child {
+    margin-bottom: 0;
+}
+
+.offer-accord:hover {
+    background: #fff;
+    transform: translateY(-2px);
+}
+
+/* Дата і товар */
+
+.offer-accord-data,
+.offer-accord-productName {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.offer-accord p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--cr-text);
+}
+
+.offer-accord-data p:first-child,
+.offer-accord-productName p:first-child {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--cr-muted);
+}
+
+.offer-accord-data p:last-child,
+.offer-accord-productName p:last-child {
+    font-weight: 700;
+    color: var(--cr-ink);
+}
+
+/* Адаптивність */
+
+@media (max-width: 860px) {
+    .accordion {
+        border-radius: 14px;
+    }
+
+    .accordion-header {
+        flex-wrap: wrap;
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .accordion-header strong {
+        flex: 1;
+        min-width: 100px;
+    }
+
+    .accordion-content {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .accordion.active .accordion-content {
+        padding: 10px;
+    }
+
+    .offer-accord {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .offer-accord form,
+    .offer-accord .cr-btn {
+        width: 100%;
+    }
+}
+.accordion-inner {
+    min-height: 0;
+    overflow: hidden;
+    width: 100%;
+}
